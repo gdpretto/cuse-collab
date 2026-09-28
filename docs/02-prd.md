@@ -81,13 +81,14 @@ CuseCollab is explicitly **not** trying to guarantee that a suggested organizati
 1. User opens CuseCollab (laptop web browser, no login).
 2. User starts a new planning session.
 3. User enters:
-   - Planning organization(s) — required
+   - Planning organization(s) — required; selected from CuseCollab's dataset of Syracuse University organization records (controlled selection, not free text)
    - Event idea/description — required
    - Goal of the event — required
    - Intended/target audience — required
    - Preferred timeframe — optional
 4. User submits the session.
    - If any required field is missing, the app tells the user what is missing and does not generate recommendations.
+   - If the user's organization is not available in the dataset, the app clearly states that the organization is not currently available and does not substitute or guess another organization.
 5. If all required fields are present, CuseCollab returns three result sections:
    - Potential collaborators
    - Similar events
@@ -99,7 +100,8 @@ CuseCollab is explicitly **not** trying to guarantee that a suggested organizati
 ## 7. Functional Requirements
 
 ### 7.1 Session Input
-- FR-1: The system shall require the user to select or enter one or more planning organizations before recommendations are generated.
+- FR-1: The system shall require the user to select one or more planning organizations from CuseCollab's dataset of Syracuse University organization records before recommendations are generated. Free-text entry of an organization name is not permitted for the MVP.
+- FR-1a: If the organization the user represents is not available in CuseCollab's dataset, the system shall clearly state that the organization is not currently available and shall not substitute or guess another organization on the user's behalf. Creating or editing organization records is not part of the MVP (see §11).
 - FR-2: The system shall require an event description, event goal, and intended audience before recommendations are generated.
 - FR-3: The system shall accept an optional preferred timeframe.
 - FR-4: If any required field (planning organization(s), event description, goal, or audience) is missing at submission, the system shall identify which specific field(s) are missing and shall not generate recommendations until they are provided.
@@ -118,7 +120,7 @@ CuseCollab is explicitly **not** trying to guarantee that a suggested organizati
 ### 7.3 Similar Events
 - FR-12: Similarity between the proposed event and a dataset event shall be evaluated primarily on: purpose/topic overlap, intended audience overlap, and type of programming. A similar-event result shall only be presented when the available data shows at least one concrete, relevant overlap in one of those dimensions. Date proximity alone shall not be sufficient to classify two events as similar, and a generic fact such as both being student-run events is not sufficient on its own.
 - FR-13: Each similar-event result shall include, when available in the dataset: event name, hosting organization, date/timeframe, and a short explanation of why it was considered similar.
-- FR-14: For the MVP, an academic year runs from August 1 through July 31. When multiple similar events are available, the system shall prioritize records from the academic year containing the event's planning date over events from earlier academic years. This prioritization is supported by research feedback that a similar event happening around the same time is more relevant to flag than one from an earlier academic year (`docs/research/user-interviews.md`).
+- FR-14: For the MVP, an academic year runs from August 1 through July 31. When multiple similar events are available, the system shall prioritize records from the academic year containing the reference date over records from other academic years. The reference date is the user-provided preferred timeframe (FR-3) when one is entered; if no preferred timeframe is provided, the reference date is the date of the current planning session. This prioritization affects ordering/emphasis only — it is not an instruction to exclude relevant events from other academic years. This prioritization is supported by research feedback that a similar event happening around the same time is more relevant to flag than one from an earlier academic year (`docs/research/user-interviews.md`).
 - FR-15: The system shall only surface events that exist in its dataset.
 
 ### 7.4 Programming Gaps
@@ -152,13 +154,14 @@ This section carries forward and amends the user stories in `docs/backlog.md`. A
 **Priority:** Must
 
 **Acceptance Criteria:**
-- The user can select or enter one or more planning organizations.
+- The user can select one or more planning organizations from CuseCollab's dataset of organization records (controlled selection, not free text).
 - The user can enter an event idea/description, the event's goal, and the intended audience.
 - The user can optionally enter a preferred timeframe.
 - The user can submit without creating an account.
 - If planning organization(s), description, goal, or audience are missing, the system identifies exactly which fields are missing and does not generate recommendations.
+- If the user's organization is not available in the dataset, the system clearly states that the organization is not currently available and does not substitute or guess another organization.
 
-*(Amendment vs. backlog: adds the planning-organization field and the missing-field behavior, both of which the original backlog did not specify.)*
+*(Amendment vs. backlog: adds the planning-organization field, the missing-field behavior, controlled (dataset-only) organization selection, and the unavailable-organization message — none of which the original backlog specified.)*
 
 ### US-02 — Find Potential Collaborators (amends backlog US-02)
 **As a** student organization e-board member, **I want to** see organizations that may be good collaborators, **so that** I do not have to search for possible partners manually.
@@ -181,7 +184,8 @@ This section carries forward and amends the user stories in `docs/backlog.md`. A
 **Acceptance Criteria:**
 - The system shows dataset events similar in purpose/topic, audience, and programming type — not similar merely by date.
 - Each result includes the event name, hosting organization (when available), date/timeframe (when available), and an explanation of the similarity.
-- Events from the academic year containing the planning date (defined as August 1–July 31) are prioritized over events from earlier academic years, when available.
+- Events from the academic year containing the reference date (defined as August 1–July 31) are prioritized over events from other academic years, when available. The reference date is the preferred timeframe if the user provided one, otherwise the date of the current planning session.
+- Prioritization affects ordering/emphasis only; relevant events from other academic years are not excluded.
 
 ### US-04 — Identify Programming Gaps (unchanged from backlog US-04, clarified)
 **As a** student organization e-board member, **I want to** understand what kinds of programming appear less common, **so that** my organization can consider offering something different.
@@ -251,6 +255,7 @@ These are cross-cutting rules that apply across all features:
 |---|---|
 | Required field(s) missing at submission | Identify the specific missing field(s); do not generate recommendations |
 | Required field contains only whitespace | Treated as missing; same behavior as an empty field |
+| The user's organization is not available in the dataset | State clearly that the organization is not currently available; do not substitute or guess another organization |
 | Event description, goal, or audience present but too vague to support meaningful matching | Do not fabricate results; tell the user more detail is needed and identify which field(s) should be clarified |
 | No sufficiently relevant collaborator in dataset | State clearly that no strong collaborator match was found in the available data |
 | No sufficiently similar event in dataset | State clearly that no sufficiently similar events were found in the available data |
@@ -274,6 +279,7 @@ The following are explicitly not part of the MVP:
 - Flyer generation
 - Social media posting
 - Full student organization management
+- Creating or editing organization records in the dataset
 - Replacing Cuse Activities
 - Guaranteeing that another organization will collaborate
 - Guaranteeing that an event idea is unique
@@ -299,7 +305,7 @@ The following are genuinely unresolved at the product-decision level (CP-M2) bec
 6. **Success criteria measurement** — §14 defines success as observable system behavior (e.g., zero fabricated results). Any success criteria involving real users (e.g., "e-board members find recommendations useful") would require user testing not yet conducted; the informal research in item 5 supports the problem being real but was not a usability or satisfaction test of CuseCollab itself. **[TODO: research needed]** — depends on the same research gap as item 5.
 7. **Future opportunity: easier organization contact** — Participants in the informal research expressed interest in an easier way to contact or indicate interest in collaborating with another organization (`docs/research/user-interviews.md`). Direct messaging and automatic contact remain out of scope for the MVP (§11). This is noted here as a candidate for future scope discussion, not as an MVP requirement, and should not be added to the MVP without a separate scope review.
 
-Resolved since the previous draft (no longer open): the academic-year definition (§7.3, FR-14), whitespace/vague-input handling at the product level (§7.1, FR-4a/FR-4b), the minimum dataset fields (§5), and filter criteria — filtering remains a Could Have outside MVP scope and is not a blocker for launch. Informal user research has also been conducted (§13, item 5) and supports the core problem framing in §1; broader research and the dataset audit remain open.
+Resolved since the previous draft (no longer open): the academic-year definition (§7.3, FR-14), whitespace/vague-input handling at the product level (§7.1, FR-4a/FR-4b), the minimum dataset fields (§5), and filter criteria — filtering remains a Could Have outside MVP scope and is not a blocker for launch. Informal user research has also been conducted (§13, item 5) and supports the core problem framing in §1; broader research and the dataset audit remain open. Also resolved: planning organizations must be selected from the dataset rather than entered as free text, with a defined message when the user's organization is not in the dataset (§6, §7.1, FR-1/FR-1a, US-01); and the reference date used to prioritize similar events by academic year is the preferred timeframe when provided, otherwise the current session date (§7.3, FR-14, US-03).
 
 ## 14. Success Criteria
 
