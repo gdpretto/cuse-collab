@@ -1,0 +1,2 @@
+# CuseCollab
+CuseCollab is my capstone project for my IST300 class. It is a tool for Syracuse University student organization leaders that helps them find organizations to collaborate with, see similar events happening on campus, and identify opportunities for new programming.
