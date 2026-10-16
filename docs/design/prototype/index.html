@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CuseCollab — Describe your event</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="wordmark" href="index.html"><span class="pin" aria-hidden="true"></span>CuseCollab</a>
+    <nav class="primary-nav" aria-label="Prototype screens">
+      <a href="index.html" aria-current="page">New event</a>
+      <a href="results.html">Results</a>
+      <a href="results-filtered.html">Filtered example</a>
+      <a href="results-empty.html">No matches example</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intake">
+      <p class="intro-line">Student org event planning, grounded in what's already happening on campus</p>
+      <h1>Tell us about your event idea</h1>
+      <p class="lede">Share a few details and CuseCollab will surface organizations worth approaching, similar events already on campus, and gaps in the current lineup. No account needed.</p>
+
+      <span class="badge">Example entry — edit before submitting</span>
+
+      <form class="intake-form" aria-label="Event idea form">
+        <div class="field">
+          <label for="idea">What's the event?</label>
+          <textarea id="idea" rows="4">A clothing swap and upcycling workshop where students trade clothes and learn basic mending and embroidery repair techniques.</textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="goal">What's the goal?</label>
+            <input id="goal" type="text" value="Get students thinking about sustainable fashion choices and build community around reuse instead of fast fashion.">
+          </div>
+          <div class="field">
+            <label for="audience">Who's it for?</label>
+            <input id="audience" type="text" value="Undergraduates interested in fashion or sustainability, or anyone looking for a low-cost way to refresh their wardrobe.">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="timeframe">When are you hoping to hold it?</label>
+          <input id="timeframe" type="text" value="Early November, a weekday evening, about 2 hours.">
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary">Get recommendations</button>
+          <p class="hint">No login. No budget or room booking here — just planning input.</p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <p class="footer-note">CuseCollab prototype — a static mockup for IST300 capstone review. Nothing on this page is saved or submitted; use the navigation links above to view the other screens.</p>
+
+</body>
+</html>

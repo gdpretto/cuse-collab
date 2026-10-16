@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CuseCollab — Recommendations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="wordmark" href="index.html"><span class="pin" aria-hidden="true"></span>CuseCollab</a>
+    <nav class="primary-nav" aria-label="Prototype screens">
+      <a href="index.html">New event</a>
+      <a href="results.html" aria-current="page">Results</a>
+      <a href="results-filtered.html">Filtered example</a>
+      <a href="results-empty.html">No matches example</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="event-recap">
+      <p class="recap-label">Recommendations for your event idea</p>
+      <h1>A clothing swap and upcycling workshop</h1>
+      <p>Where students trade clothes and learn basic mending and embroidery repair techniques.</p>
+      <dl class="recap-meta">
+        <div>
+          <dt>Goal</dt>
+          <dd>Build community around reuse instead of fast fashion.</dd>
+        </div>
+        <div>
+          <dt>Audience</dt>
+          <dd>Students interested in fashion or sustainability.</dd>
+        </div>
+        <div>
+          <dt>Timeframe</dt>
+          <dd>Early November, a weekday evening, ~2 hours.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="filter-bar" aria-label="Filter controls, example only">
+      <span class="filter-status">Showing all results. No filters applied.</span>
+      <div class="filter-controls">
+        <button type="button" class="chip">Org type</button>
+        <button type="button" class="chip">Event category</button>
+        <button type="button" class="chip">Timeframe</button>
+      </div>
+      <p class="filter-note">This prototype represents filtering visually only. See the <a href="results-filtered.html">filtered example</a> for what narrowing results would look like.</p>
+    </section>
+
+    <section class="rec-section collab" aria-labelledby="collab-heading">
+      <span class="section-tab" id="collab-heading">Potential collaborators</span>
+      <hr class="section-rule">
+      <p class="section-intro">Organizations that haven't been contacted — just ones worth considering, based on what they already do.</p>
+      <div class="card-grid">
+
+        <article class="card org-card">
+          <h3>EcoReps</h3>
+          <p class="why"><strong>Why this match:</strong> EcoReps runs a campus-wide clothing and textile recycling drive each fall, overlapping directly with a clothing swap.</p>
+          <div class="org-meta">
+            <p><span>Type</span><span>Sustainability Office–affiliated student group</span></p>
+            <p><span>Typical events</span><span>Recycling drives, repair workshops, waste-audit tabling</span></p>
+            <p><span>Typical size</span><span>20–30 active members</span></p>
+          </div>
+        </article>
+
+        <article class="card org-card">
+          <h3>Fashion &amp; Retail Studies Student Association</h3>
+          <p class="why"><strong>Why this match:</strong> Shares your audience of fashion-interested students and has co-hosted styling panels before.</p>
+          <div class="org-meta">
+            <p><span>Type</span><span>Academic/professional student association</span></p>
+            <p><span>Typical events</span><span>Industry panels, styling workshops, career nights</span></p>
+            <p><span>Typical size</span><span>40+ members</span></p>
+          </div>
+        </article>
+
+        <article class="card org-card">
+          <h3>Campus Thrift Exchange</h3>
+          <p class="why"><strong>Why this match:</strong> Already runs recurring clothing swaps, so they bring logistics experience and an existing swap-day audience.</p>
+          <div class="org-meta">
+            <p><span>Type</span><span>Student-run sustainability club</span></p>
+            <p><span>Typical events</span><span>Clothing swaps, pop-up thrift sales</span></p>
+            <p><span>Typical size</span><span>10–15 active members</span></p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="rec-section events" aria-labelledby="events-heading">
+      <span class="section-tab" id="events-heading">Similar events on campus</span>
+      <hr class="section-rule">
+      <p class="section-intro">Events already happening that cover similar ground.</p>
+      <div class="card-grid">
+
+        <article class="card event-card">
+          <h3>Campus Closet Swap</h3>
+          <p class="host">Hosted by Residence Hall Association</p>
+          <p class="why"><strong>Why this is similar:</strong> Also a free clothing exchange open to all students, held once per semester in a residence hall common space.</p>
+        </article>
+
+        <article class="card event-card">
+          <h3>Green Week Repair Café</h3>
+          <p class="host">Hosted by Sustainability Office</p>
+          <p class="why"><strong>Why this is similar:</strong> Pairs a hands-on repair workshop with a sustainability message, the same format as the mending portion of your event.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="rec-section gap" aria-labelledby="gap-heading">
+      <span class="section-tab" id="gap-heading">Programming gap</span>
+      <hr class="section-rule">
+      <div class="gap-panel solid">
+        <h3>Evening sustainability events are uncommon</h3>
+        <p>Of the 15 sustainability-focused events logged this semester, only 2 were scheduled in the evening — most run midday, when students with jobs or labs can't attend.</p>
+        <p class="disclaimer">This doesn't mean an evening event is guaranteed to be new — it means campus has offered fewer of them recently.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <p class="footer-note">CuseCollab prototype — a static mockup for IST300 capstone review. Cards and filters shown here are illustrative only.</p>
+
+</body>
+</html>

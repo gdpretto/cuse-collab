@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CuseCollab — No matches example</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="wordmark" href="index.html"><span class="pin" aria-hidden="true"></span>CuseCollab</a>
+    <nav class="primary-nav" aria-label="Prototype screens">
+      <a href="index.html">New event</a>
+      <a href="results.html">Results</a>
+      <a href="results-filtered.html">Filtered example</a>
+      <a href="results-empty.html" aria-current="page">No matches example</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <span class="badge">Example state — a new, niche event idea with little to compare against</span>
+
+    <section class="event-recap">
+      <p class="recap-label">Recommendations for your event idea</p>
+      <h1>An overnight board game and stargazing night</h1>
+      <p>Paired with a short guest talk from the physics department.</p>
+      <dl class="recap-meta">
+        <div>
+          <dt>Goal</dt>
+          <dd>Bring together board game players and amateur astronomers for a low-key overnight hangout.</dd>
+        </div>
+        <div>
+          <dt>Audience</dt>
+          <dd>Any student interested in games or astronomy — first event for a brand-new club.</dd>
+        </div>
+        <div>
+          <dt>Timeframe</dt>
+          <dd>Overnight, Friday into Saturday, spring semester.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="filter-bar" aria-label="Filter controls, example only">
+      <span class="filter-status">Showing all results. No filters applied.</span>
+      <div class="filter-controls">
+        <button type="button" class="chip">Org type</button>
+        <button type="button" class="chip">Event category</button>
+        <button type="button" class="chip">Timeframe</button>
+      </div>
+      <p class="filter-note">This prototype represents filtering visually only. See the <a href="results-filtered.html">filtered example</a> for what narrowing results would look like.</p>
+    </section>
+
+    <section class="rec-section collab" aria-labelledby="collab-heading">
+      <span class="section-tab" id="collab-heading">Potential collaborators</span>
+      <hr class="section-rule">
+      <p class="section-intro">Organizations that haven't been contacted — just ones worth considering, based on what they already do.</p>
+      <div class="empty-panel">
+        <h3>No close matches yet</h3>
+        <p>Tabletop &amp; Telescopes Club is new, and no logged organization lines up closely with an overnight games-and-stargazing event. CuseCollab only shows organizations already in its data — it won't guess or invent a match.</p>
+      </div>
+    </section>
+
+    <section class="rec-section events" aria-labelledby="events-heading">
+      <span class="section-tab" id="events-heading">Similar events on campus</span>
+      <hr class="section-rule">
+      <p class="section-intro">Events already happening that cover similar ground.</p>
+      <div class="empty-panel">
+        <h3>No similar events found</h3>
+        <p>Nothing currently logged combines board games with stargazing. If an event like this already exists on campus, it hasn't been added to CuseCollab yet.</p>
+      </div>
+    </section>
+
+    <section class="rec-section gap" aria-labelledby="gap-heading">
+      <span class="section-tab" id="gap-heading">Programming gap</span>
+      <hr class="section-rule">
+      <div class="gap-panel dashed">
+        <h3>Not enough information to identify a gap</h3>
+        <p>CuseCollab doesn't have enough logged events in this category yet to say whether overnight games-and-astronomy events are common or rare on campus.</p>
+        <p class="disclaimer">This is different from finding a gap — it means there isn't enough data to compare against, not that the idea is guaranteed to be new.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <p class="footer-note">CuseCollab prototype — a static mockup for IST300 capstone review. This page is a fixed example of an empty/insufficient-data state.</p>
+
+</body>
+</html>
