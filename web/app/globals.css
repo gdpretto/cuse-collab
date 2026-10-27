@@ -1,0 +1,467 @@
+/* CuseCollab app styles — ported from docs/design/prototype/styles.css so
+   the real app matches the approved prototype design system. Same tokens
+   and classes as the prototype; fonts are loaded via next/font/google in
+   app/layout.tsx instead of the prototype's Google Fonts <link> tags, so
+   --font-display/--font-body reference the CSS variables next/font
+   generates.
+   Visual concept: campus event-planning paperwork — intake forms, index cards,
+   and folder-tab sections — in Syracuse orange, navy, and kraft-paper neutrals. */
+
+:root {
+  --paper: #faf7f0;
+  --paper-dim: #efeae0;
+  --ink: #211d17;
+  --ink-soft: #5b5547;
+  --orange: #e2540c;
+  --orange-deep: #8a3200;
+  --navy: #1f2e3c;
+  --moss: #3f4e2d;
+  --slate: #716b5c;
+  --line: #d8d0bc;
+  --error: #8a2e22;
+
+  --font-display: var(--font-zilla-slab), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-public-sans), -apple-system, "Segoe UI", Helvetica,
+    Arial, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.5rem;
+  --fs-xl: 2rem;
+  --fs-2xl: 2.75rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper-dim);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--orange-deep);
+}
+
+button {
+  font-family: var(--font-body);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--orange-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Header / nav ---------- */
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  background: var(--navy);
+  padding: var(--space-4) clamp(20px, 5vw, 48px);
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.wordmark .pin {
+  width: 10px;
+  height: 10px;
+  background: var(--orange);
+  display: inline-block;
+  border-radius: 1px;
+}
+
+.primary-nav {
+  display: flex;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.primary-nav a {
+  color: var(--paper);
+  opacity: 0.72;
+  text-decoration: none;
+  font-size: 0.95rem;
+  padding-bottom: 5px;
+  border-bottom: 2px solid transparent;
+}
+
+.primary-nav a:hover {
+  opacity: 1;
+}
+
+.primary-nav a[aria-current="page"] {
+  opacity: 1;
+  font-weight: 600;
+  border-bottom-color: var(--orange);
+}
+
+/* ---------- Layout shell ---------- */
+
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-7) clamp(20px, 5vw, 48px) var(--space-8);
+}
+
+.footer-note {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 48px) var(--space-7);
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Badges / labels ---------- */
+
+.badge {
+  display: inline-block;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- Intake form (create / edit event plan) ---------- */
+
+.intro-line {
+  color: var(--orange-deep);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  margin-bottom: var(--space-3);
+}
+
+.intake h1 {
+  font-size: var(--fs-2xl);
+  max-width: 16ch;
+}
+
+.lede {
+  font-size: var(--fs-md);
+  color: var(--ink-soft);
+  max-width: 62ch;
+  margin-top: var(--space-4);
+}
+
+.intake-form {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--orange);
+  border-radius: 3px;
+  padding: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.field {
+  margin-bottom: var(--space-5);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+textarea,
+input[type="text"],
+select {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--ink);
+  background: var(--paper);
+  border: none;
+  border-bottom: 2px solid var(--line);
+  padding: var(--space-2) 0;
+  resize: vertical;
+}
+
+textarea:focus,
+input[type="text"]:focus,
+select:focus {
+  border-bottom-color: var(--orange-deep);
+  outline: none;
+}
+
+.actions {
+  margin-top: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--orange-deep);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  border: none;
+  border-radius: 4px;
+  padding: var(--space-3) var(--space-6);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary:hover {
+  background: #702700;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+/* ---------- Event recap ---------- */
+
+.event-recap {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.recap-label {
+  text-transform: none;
+  color: var(--orange-deep);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  margin-bottom: var(--space-2);
+}
+
+.event-recap h1 {
+  font-size: var(--fs-xl);
+  margin-bottom: var(--space-4);
+}
+
+.recap-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.recap-meta dt {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+  margin-bottom: var(--space-1);
+}
+
+.recap-meta dd {
+  margin: 0;
+}
+
+/* ---------- Buttons (pill / ghost) ---------- */
+
+.btn-ghost {
+  background: none;
+  border: 1px solid var(--orange-deep);
+  color: var(--orange-deep);
+  border-radius: 999px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-ghost:hover {
+  background: rgba(138, 50, 0, 0.08);
+}
+
+/* ---------- Cards (event plan list) ---------- */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-5);
+}
+
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--orange);
+  border-radius: 3px;
+  padding: var(--space-5);
+}
+
+.card h3 {
+  font-size: var(--fs-md);
+  margin-bottom: var(--space-2);
+}
+
+.card .why {
+  font-size: 0.95rem;
+  margin-bottom: var(--space-4);
+}
+
+.org-meta {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+
+.org-meta p {
+  display: flex;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  margin: var(--space-1) 0;
+}
+
+.org-meta p span {
+  flex: 0 0 110px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.card .actions {
+  margin-top: var(--space-4);
+  gap: var(--space-3);
+}
+
+/* ---------- Empty / not-found panels ---------- */
+
+.empty-panel {
+  border-radius: 3px;
+  padding: var(--space-5) var(--space-6);
+  max-width: 72ch;
+  background: var(--paper);
+  border: 2px dashed var(--slate);
+}
+
+.empty-panel h3 {
+  font-size: var(--fs-lg);
+  margin-bottom: var(--space-3);
+}
+
+/* ---------- Additions for live form behavior ----------
+   The static prototype never submitted real data, so it had no error or
+   destructive-action states. These are new, kept visually consistent with
+   the rest of the palette and shapes above. */
+
+.field-error {
+  color: var(--error);
+  font-size: var(--fs-sm);
+  margin: var(--space-1) 0 0;
+}
+
+.btn-danger {
+  background: none;
+  border: 1px solid var(--error);
+  color: var(--error);
+  border-radius: 999px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-danger:hover {
+  background: rgba(138, 46, 34, 0.08);
+}
+
+.btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+  .recap-meta {
+    grid-template-columns: 1fr;
+  }
+  .intake h1 {
+    font-size: var(--fs-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
