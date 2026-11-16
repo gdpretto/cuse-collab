@@ -46,16 +46,19 @@ function validate(
     errors.organizationName = "Choose an organization from the list.";
   }
 
-  if (!input.eventDescription?.trim()) {
-    errors.eventDescription = "Describe the event.";
-  }
+  const requiredTextFields: Array<{
+    key: "eventDescription" | "goal" | "audience";
+    message: string;
+  }> = [
+    { key: "eventDescription", message: "Describe the event." },
+    { key: "goal", message: "Enter a goal for the event." },
+    { key: "audience", message: "Enter the intended audience." },
+  ];
 
-  if (!input.goal?.trim()) {
-    errors.goal = "Enter a goal for the event.";
-  }
-
-  if (!input.audience?.trim()) {
-    errors.audience = "Enter the intended audience.";
+  for (const { key, message } of requiredTextFields) {
+    if (!input[key]?.trim()) {
+      errors[key] = message;
+    }
   }
 
   return errors;
