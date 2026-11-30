@@ -33,9 +33,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <span className="pin" aria-hidden="true" />
             CuseCollab
           </Link>
-          <nav className="primary-nav" aria-label="Primary">
-            <Link href="/event-plans">Event plans</Link>
-          </nav>
         </header>
         {children}
       </body>

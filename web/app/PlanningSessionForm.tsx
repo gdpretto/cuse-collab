@@ -1,0 +1,302 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { ORGANIZATIONS } from "@/lib/dataset/organizations";
+import {
+  CollaboratorResult,
+  PlanningSessionValidationErrors,
+  SimilarEventResult,
+} from "@/lib/recommendation-engine";
+
+interface SessionResult {
+  collaborators: CollaboratorResult;
+  similarEvents: SimilarEventResult;
+}
+
+export function PlanningSessionForm() {
+  const [selectedOrgIds, setSelectedOrgIds] = useState<string[]>([]);
+  const [orgNotListed, setOrgNotListed] = useState(false);
+  const [eventDescription, setEventDescription] = useState("");
+  const [goal, setGoal] = useState("");
+  const [audience, setAudience] = useState("");
+  const [timeframe, setTimeframe] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<PlanningSessionValidationErrors>(
+    {}
+  );
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<SessionResult | null>(null);
+
+  function toggleOrg(id: string) {
+    setSelectedOrgIds((prev) =>
+      prev.includes(id) ? prev.filter((existing) => existing !== id) : [...prev, id]
+    );
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    setFormError(null);
+    setFieldErrors({});
+    setResult(null);
+
+    try {
+      const response = await fetch("/api/planning-sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planningOrganizationIds: selectedOrgIds,
+          eventDescription,
+          goal,
+          audience,
+          timeframe,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        if (data.fieldErrors) {
+          setFieldErrors(data.fieldErrors);
+        } else {
+          setFormError(data.error ?? "Something went wrong. Please try again.");
+        }
+        return;
+      }
+
+      const data = await response.json();
+      setResult(data);
+    } catch {
+      setFormError("Couldn't reach the server. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <section className="intake">
+      <p className="intro-line">
+        Student org event planning, grounded in what&apos;s already happening on
+        campus
+      </p>
+      <h1>Tell us about your event idea</h1>
+      <p className="lede">
+        Share a few details and CuseCollab will surface organizations worth
+        approaching and similar events already on campus. No account needed.
+      </p>
+
+      <form className="intake-form" onSubmit={handleSubmit} noValidate>
+        {formError && (
+          <p className="field-error" role="alert">
+            {formError}
+          </p>
+        )}
+
+        <div className="field">
+          <label htmlFor="planning-orgs">
+            Which organization(s) are planning this event?
+          </label>
+          <div id="planning-orgs">
+            {ORGANIZATIONS.map((org) => (
+              <div key={org.id}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selectedOrgIds.includes(org.id)}
+                    onChange={() => toggleOrg(org.id)}
+                  />{" "}
+                  {org.name}
+                </label>
+              </div>
+            ))}
+            <div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={orgNotListed}
+                  onChange={(e) => setOrgNotListed(e.target.checked)}
+                />{" "}
+                My organization isn&apos;t listed here
+              </label>
+            </div>
+          </div>
+          {orgNotListed && (
+            <p className="field-error" role="alert">
+              Your organization isn&apos;t currently available in CuseCollab&apos;s
+              dataset. We won&apos;t guess or substitute another organization —
+              select any other organizations you&apos;re also part of, or check
+              back once more organizations have been added.
+            </p>
+          )}
+          {fieldErrors.planningOrganizationIds && (
+            <p className="field-error" role="alert">
+              {fieldErrors.planningOrganizationIds}
+            </p>
+          )}
+        </div>
+
+        <div className="field">
+          <label htmlFor="eventDescription">What&apos;s the event?</label>
+          <textarea
+            id="eventDescription"
+            rows={4}
+            value={eventDescription}
+            onChange={(e) => setEventDescription(e.target.value)}
+          />
+          {fieldErrors.eventDescription && (
+            <p className="field-error" role="alert">
+              {fieldErrors.eventDescription}
+            </p>
+          )}
+        </div>
+
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="goal">What&apos;s the goal?</label>
+            <input
+              id="goal"
+              type="text"
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+            />
+            {fieldErrors.goal && (
+              <p className="field-error" role="alert">
+                {fieldErrors.goal}
+              </p>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="audience">Who&apos;s it for?</label>
+            <input
+              id="audience"
+              type="text"
+              value={audience}
+              onChange={(e) => setAudience(e.target.value)}
+            />
+            {fieldErrors.audience && (
+              <p className="field-error" role="alert">
+                {fieldErrors.audience}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="timeframe">
+            When are you hoping to hold it? (optional)
+          </label>
+          <input
+            id="timeframe"
+            type="text"
+            value={timeframe}
+            onChange={(e) => setTimeframe(e.target.value)}
+          />
+        </div>
+
+        <div className="actions">
+          <button className="btn-primary" type="submit" disabled={submitting}>
+            {submitting ? "Finding recommendations..." : "Get recommendations"}
+          </button>
+          <p className="hint">
+            No login. Nothing you enter here is saved after this session.
+          </p>
+        </div>
+      </form>
+
+      {result && <PlanningSessionResults result={result} />}
+    </section>
+  );
+}
+
+function PlanningSessionResults({ result }: { result: SessionResult }) {
+  return (
+    <>
+      <section className="rec-section collab" aria-labelledby="collab-heading">
+        <span className="section-tab" id="collab-heading">
+          Potential collaborators
+        </span>
+        <hr className="section-rule" />
+        <p className="section-intro">
+          Organizations that haven&apos;t been contacted — just ones worth
+          considering, based on what they already do.
+        </p>
+        {result.collaborators.matches.length === 0 ? (
+          <div className="empty-panel">
+            <h3>No close matches yet</h3>
+            <p>{result.collaborators.noMatchMessage}</p>
+          </div>
+        ) : (
+          <div className="card-grid">
+            {result.collaborators.matches.map((match) => (
+              <article className="card org-card" key={match.organization.id}>
+                <h3>{match.organization.name}</h3>
+                <p className="why">
+                  <strong>Why this match:</strong> {match.explanation}
+                </p>
+                <div className="org-meta">
+                  <p>
+                    <span>Category</span>
+                    <span>{match.organization.category}</span>
+                  </p>
+                  <p>
+                    <span>Mission</span>
+                    <span>{match.organization.mission}</span>
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="rec-section events" aria-labelledby="events-heading">
+        <span className="section-tab" id="events-heading">
+          Similar events on campus
+        </span>
+        <hr className="section-rule" />
+        <p className="section-intro">
+          Events already happening that cover similar ground.
+        </p>
+        {result.similarEvents.matches.length === 0 ? (
+          <div className="empty-panel">
+            <h3>No similar events found</h3>
+            <p>{result.similarEvents.noMatchMessage}</p>
+          </div>
+        ) : (
+          <div className="card-grid">
+            {result.similarEvents.matches.map((match) => (
+              <article className="card event-card" key={match.event.id}>
+                <h3>{match.event.name}</h3>
+                {match.hostOrganization && (
+                  <p className="host">
+                    Hosted by {match.hostOrganization.name}
+                  </p>
+                )}
+                <p className="why">
+                  <strong>Why this is similar:</strong> {match.explanation}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="rec-section gap" aria-labelledby="gap-heading">
+        <span className="section-tab" id="gap-heading">
+          Programming gap
+        </span>
+        <hr className="section-rule" />
+        <div className="empty-panel">
+          <h3>Not implemented yet</h3>
+          <p>
+            Programming-gap analysis isn&apos;t built for this milestone. The
+            PRD itself leaves the insufficient-data threshold as an open,
+            unresolved decision (docs/02-prd.md §13), so this section is
+            honestly labeled as not-yet-implemented rather than faking a
+            result.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

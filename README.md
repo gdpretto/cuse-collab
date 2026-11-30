@@ -1,2 +1,87 @@
 # CuseCollab
-CuseCollab is my capstone project for my IST300 class. It is a tool for Syracuse University student organization leaders that helps them find organizations to collaborate with, see similar events happening on campus, and identify opportunities for new programming.
+
+CuseCollab is a capstone project for IST300. It helps Syracuse University
+student organization e-board members describe an event they're planning
+and get back potential collaborator organizations and similar campus
+events, with a plain-language explanation for every result — drawn only
+from a defined dataset, never invented.
+
+## Current status (CP-M4)
+
+**Implemented and tested:**
+- A planning-session form: select one or more planning organizations
+  (controlled list, not free text), enter a required event
+  description/goal/audience, optional timeframe, no account needed.
+- Missing-field validation that names exactly which fields are missing.
+- Deterministic, rule-based **collaborator recommendations**, excluding
+  the planning organization(s) themselves, each with an explanation citing
+  a concrete shared topic/audience.
+- Deterministic **similar-event recommendations**, using the same
+  topic/audience matching (never matched on date alone).
+- Honest "no match found" messages instead of fabricated results when
+  nothing in the dataset is relevant.
+
+**Not implemented this milestone (see `docs/test-plan.md` for the full,
+acceptance-criteria-level breakdown):**
+- Programming-gap analysis (US-04) — the PRD itself leaves the
+  insufficient-data threshold as an unresolved decision, so the UI
+  honestly labels this section "not implemented yet" rather than faking a
+  result.
+- Vague-input detection (FR-4b) and academic-year result prioritization by
+  timeframe (FR-14) — both documented, intentional simplifications.
+- Supabase / a real database. Nothing is persisted; every planning session
+  is computed fresh from a small sample dataset and nothing is saved
+  afterward, which is also a PRD requirement (no saved sessions).
+
+**Important:** `web/lib/dataset/organizations.ts` and `events.ts` are a
+small, clearly-labeled **sample dataset** standing in for the real,
+validated Syracuse dataset described in `docs/02-prd.md` (§13) — that
+real dataset has not been sourced yet. These are not real, currently
+operating student organizations or real documented campus events.
+
+There is also a separate `/event-plans` feature (create/view/edit/delete
+"event plans") — that's an IST300 D08 CRUD-assignment exercise, explicitly
+**not** part of CuseCollab's product scope (see `docs/backlog.md`,
+`docs/02-prd.md`). It's left in the repo, tested, and working, but it is
+not what this milestone should be evaluated against.
+
+## Running from a clean clone
+
+Requires Node.js and npm. Verified against Node v24; `web/package.json`
+does not pin an `engines` field, so an older LTS Node version may also
+work but hasn't been tested here.
+
+```bash
+git clone <this-repo-url>
+cd cuse-collab/web
+npm install
+npm run dev
+```
+
+Then open <http://localhost:3000>.
+
+No environment variables are required — see `web/.env.example`.
+
+### Other commands (run from `web/`)
+
+- `npm run build` — production build
+- `npm run start` — run the production build
+- `npm run lint` — ESLint
+- `npm test` — Jest test suite (see `docs/test-plan.md` for what each test
+  actually checks against the PRD's acceptance criteria)
+
+## Documentation
+
+- Product requirements: `docs/02-prd.md`
+- Backlog / user stories: `docs/backlog.md`
+- Architecture: `docs/03-architecture.md`
+- Test plan (acceptance criteria → tests): `docs/test-plan.md`
+- Design prototype (reference for screen layout and copy):
+  `docs/design/prototype/`
+
+## Tech stack
+
+Next.js (App Router) + TypeScript, deployed as a single application in
+`web/`. No separate backend service. See
+`docs/decisions/001-nextjs-supabase.md` for the architecture decision
+record.

@@ -1,16 +1,13 @@
 import Link from "next/link";
+import { PlanningSessionForm } from "./PlanningSessionForm";
 
 export default function Home() {
   return (
     <main>
-      <span className="badge">Work in progress — IST300 capstone</span>
-      <h1>CuseCollab</h1>
-      <p className="lede">
-        Event planning and collaboration discovery for Syracuse University
-        student organizations.
-      </p>
-      <p>
-        <Link href="/event-plans">Event plans (D08 CRUD demo)</Link>
+      <PlanningSessionForm />
+      <p className="footer-note">
+        Separate from the planning flow above:{" "}
+        <Link href="/event-plans">event plans (IST300 D08 CRUD demo)</Link>.
       </p>
     </main>
   );
