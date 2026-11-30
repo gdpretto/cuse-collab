@@ -15,6 +15,7 @@ interface SessionResult {
 
 interface SessionSummary {
   organizationNames: string[];
+  unlistedOrganizationName: string;
   eventDescription: string;
   goal: string;
   audience: string;
@@ -39,6 +40,7 @@ function formatEventDate(date: string | undefined): string | null {
 export function PlanningSessionForm() {
   const [selectedOrgIds, setSelectedOrgIds] = useState<string[]>([]);
   const [orgNotListed, setOrgNotListed] = useState(false);
+  const [unlistedOrgName, setUnlistedOrgName] = useState("");
   const [eventDescription, setEventDescription] = useState("");
   const [goal, setGoal] = useState("");
   const [audience, setAudience] = useState("");
@@ -64,12 +66,15 @@ export function PlanningSessionForm() {
     setFieldErrors({});
     setResult(null);
 
+    const trimmedUnlistedOrgName = orgNotListed ? unlistedOrgName.trim() : "";
+
     try {
       const response = await fetch("/api/planning-sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           planningOrganizationIds: selectedOrgIds,
+          unlistedOrganizationName: trimmedUnlistedOrgName,
           eventDescription,
           goal,
           audience,
@@ -93,6 +98,7 @@ export function PlanningSessionForm() {
         organizationNames: ORGANIZATIONS.filter((org) =>
           selectedOrgIds.includes(org.id)
         ).map((org) => org.name),
+        unlistedOrganizationName: trimmedUnlistedOrgName,
         eventDescription,
         goal,
         audience,
@@ -155,12 +161,30 @@ export function PlanningSessionForm() {
             </div>
           </fieldset>
           {orgNotListed && (
-            <p className="field-error" role="alert">
-              Your organization isn&apos;t currently available in CuseCollab&apos;s
-              dataset. We won&apos;t guess or substitute another organization —
-              select any other organizations you&apos;re also part of, or check
-              back once more organizations have been added.
-            </p>
+            <div className="field">
+              <label htmlFor="unlisted-org-name">
+                Your organization&apos;s name
+              </label>
+              <input
+                id="unlisted-org-name"
+                type="text"
+                value={unlistedOrgName}
+                onChange={(e) => setUnlistedOrgName(e.target.value)}
+              />
+              <p className="hint">
+                Your organization isn&apos;t currently available in
+                CuseCollab&apos;s dataset — we won&apos;t guess or substitute
+                another one. Typing a name here{" "}
+                <strong>
+                  does not create an account and does not register or verify
+                  your organization
+                </strong>
+                . It&apos;s used only to generate recommendations for this
+                session and to make sure we don&apos;t recommend your own
+                organization back to you, and it isn&apos;t saved anywhere
+                after this session ends.
+              </p>
+            </div>
           )}
           {fieldErrors.planningOrganizationIds && (
             <p className="field-error" role="alert">
@@ -245,9 +269,17 @@ export function PlanningSessionForm() {
   );
 }
 
+function planningOrganizationsDisplay(summary: SessionSummary): string {
+  const names = [...summary.organizationNames];
+  if (summary.unlistedOrganizationName) {
+    names.push(`${summary.unlistedOrganizationName} (not in dataset)`);
+  }
+  return names.join(", ") || "None selected";
+}
+
 function summaryText(summary: SessionSummary): string {
   const lines = [
-    `Planning organization(s): ${summary.organizationNames.join(", ") || "none selected"}`,
+    `Planning organization(s): ${planningOrganizationsDisplay(summary)}`,
     `Event: ${summary.eventDescription}`,
     `Goal: ${summary.goal}`,
     `Audience: ${summary.audience}`,
@@ -279,7 +311,7 @@ function PlanningSessionSummary({ summary }: { summary: SessionSummary }) {
       <dl className="recap-meta">
         <div>
           <dt>Planning organization(s)</dt>
-          <dd>{summary.organizationNames.join(", ") || "None selected"}</dd>
+          <dd>{planningOrganizationsDisplay(summary)}</dd>
         </div>
         <div>
           <dt>Goal</dt>

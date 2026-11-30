@@ -61,6 +61,26 @@ describe("validatePlanningSession (US-01 acceptance criteria)", () => {
     });
     expect(errors).toEqual({});
   });
+
+  it("accepts an unlisted organization name with no listed organizations at all (FR-1b)", () => {
+    const errors = validatePlanningSession({
+      ...clothingSwapInput,
+      planningOrganizationIds: [],
+      unlistedOrganizationName: "Totally Unlisted Club",
+    });
+    expect(errors).toEqual({});
+  });
+
+  it("still requires something when neither a listed org nor an unlisted name is given (FR-1 unchanged)", () => {
+    const errors = validatePlanningSession({
+      ...clothingSwapInput,
+      planningOrganizationIds: [],
+      unlistedOrganizationName: "   ",
+    });
+    expect(errors.planningOrganizationIds).toBe(
+      "Select at least one planning organization."
+    );
+  });
 });
 
 describe("findCollaborators (US-02)", () => {
@@ -79,6 +99,19 @@ describe("findCollaborators (US-02)", () => {
     });
     const names = result.matches.map((m) => m.organization.name);
     expect(names).not.toContain("EcoReps");
+  });
+
+  it("excludes a dataset organization whose name matches a typed unlisted organization name, case-insensitively (FR-1c)", () => {
+    const result = findCollaborators({
+      ...clothingSwapInput,
+      planningOrganizationIds: [],
+      unlistedOrganizationName: "ecoreps", // different case than the real "EcoReps"
+    });
+    const names = result.matches.map((m) => m.organization.name);
+    expect(names).not.toContain("EcoReps");
+    // Sanity check the match still happened on everything else, proving
+    // this isn't just an empty/no-match result.
+    expect(names).toContain("Campus Thrift Exchange");
   });
 
   it("every match includes an explanation citing a concrete matched characteristic (FR-9)", () => {

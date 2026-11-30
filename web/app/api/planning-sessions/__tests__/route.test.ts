@@ -65,6 +65,26 @@ describe("POST /api/planning-sessions", () => {
     expect(body.error).toBe("Request body must be valid JSON.");
   });
 
+  it("returns recommendations using only an unlisted organization name, excluding its dataset namesake (FR-1b/FR-1c)", async () => {
+    const response = await POST(
+      postRequest({
+        planningOrganizationIds: [],
+        unlistedOrganizationName: "EcoReps",
+        eventDescription:
+          "A clothing swap and upcycling workshop where students trade clothes and learn basic mending.",
+        goal: "Get students thinking about sustainable fashion and reuse instead of fast fashion.",
+        audience: "Students interested in fashion or sustainability.",
+      })
+    );
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    const names = body.collaborators.matches.map(
+      (m: { organization: { name: string } }) => m.organization.name
+    );
+    expect(names).not.toContain("EcoReps");
+    expect(names).toContain("Campus Thrift Exchange");
+  });
+
   it("returns explicit no-match messages instead of fabricating results (FR-22/FR-23)", async () => {
     const response = await POST(
       postRequest({

@@ -28,7 +28,11 @@ export async function POST(request: NextRequest) {
   }
 
   const input: PlanningSessionInput = {
-    planningOrganizationIds: body.planningOrganizationIds!,
+    // Defaults to [] rather than a non-null assertion: FR-1b means a
+    // request can now validly omit this entirely in favor of
+    // unlistedOrganizationName below.
+    planningOrganizationIds: body.planningOrganizationIds ?? [],
+    unlistedOrganizationName: body.unlistedOrganizationName?.trim() || undefined,
     eventDescription: body.eventDescription!.trim(),
     goal: body.goal!.trim(),
     audience: body.audience!.trim(),

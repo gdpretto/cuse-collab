@@ -1,8 +1,8 @@
 # CuseCollab Product Requirements Document (PRD)
 
-**Status:** Draft for CP-M2
+**Status:** Draft for CP-M2 (amended post-CP-M4 — see FR-1b/FR-1c, 2026-11-29)
 **Author:** Gianmarco Pretto
-**Last updated:** 2026-09-27
+**Last updated:** 2026-11-29
 
 ---
 
@@ -81,14 +81,14 @@ CuseCollab is explicitly **not** trying to guarantee that a suggested organizati
 1. User opens CuseCollab (laptop web browser, no login).
 2. User starts a new planning session.
 3. User enters:
-   - Planning organization(s) — required; selected from CuseCollab's dataset of Syracuse University organization records (controlled selection, not free text)
+   - Planning organization(s) — required; selected from CuseCollab's dataset of Syracuse University organization records (controlled selection, not free text), **or** (amendment, 2026-11-29) a session-only, unverified organization name typed after indicating the organization isn't listed — see FR-1b
    - Event idea/description — required
    - Goal of the event — required
    - Intended/target audience — required
    - Preferred timeframe — optional
 4. User submits the session.
    - If any required field is missing, the app tells the user what is missing and does not generate recommendations.
-   - If the user's organization is not available in the dataset, the app clearly states that the organization is not currently available and does not substitute or guess another organization.
+   - If the user's organization is not available in the dataset, the app clearly states that the organization is not currently available, does not substitute or guess another organization, and offers the unverified-name path in FR-1b as the alternative.
 5. If all required fields are present, CuseCollab returns three result sections:
    - Potential collaborators
    - Similar events
@@ -100,8 +100,10 @@ CuseCollab is explicitly **not** trying to guarantee that a suggested organizati
 ## 7. Functional Requirements
 
 ### 7.1 Session Input
-- FR-1: The system shall require the user to select one or more planning organizations from CuseCollab's dataset of Syracuse University organization records before recommendations are generated. Free-text entry of an organization name is not permitted for the MVP.
-- FR-1a: If the organization the user represents is not available in CuseCollab's dataset, the system shall clearly state that the organization is not currently available and shall not substitute or guess another organization on the user's behalf. Creating or editing organization records is not part of the MVP (see §11).
+- FR-1: The system shall require the user to select one or more planning organizations from CuseCollab's dataset of Syracuse University organization records before recommendations are generated. Free-text entry is not permitted as a substitute for this controlled selection; the only free-text organization path is the narrow exception defined in FR-1b.
+- FR-1a: If the organization the user represents is not available in CuseCollab's dataset, the system shall clearly state that the organization is not currently available and shall not substitute or guess another organization on the user's behalf. Creating or editing organization records in the dataset is not part of the MVP (see §11) — FR-1b does not add, verify, or persist an organization record; it only accepts a name for the current session.
+- FR-1b *(amendment, 2026-11-29 — adds this requirement; does not relax FR-1 or FR-1a)*: When the user indicates their organization is not available in the dataset (FR-1a), the system shall let them type an organization name for that planning session only. This name is **not** added to, or verified against, CuseCollab's organization dataset, is not persisted beyond the session (consistent with §5's no-persistence rule), and the UI shall clearly state that typing a name does not create an account or register an organization. A typed name does not satisfy FR-1 on its own merits — it is a distinct, explicitly unverified path, and the system must not present it as equivalent to a dataset-verified planning organization anywhere in the result explanations.
+- FR-1c *(amendment, 2026-11-29)*: If a typed, unverified organization name (FR-1b) matches the name of an organization in the dataset (case-insensitive, trimmed), the system shall exclude that dataset organization from the collaborator recommendations for that session, the same as if it had been selected from the controlled list (see FR-7). This is a best-effort name match, not a verification that the user is actually affiliated with that organization.
 - FR-2: The system shall require an event description, event goal, and intended audience before recommendations are generated.
 - FR-3: The system shall accept an optional preferred timeframe.
 - FR-4: If any required field (planning organization(s), event description, goal, or audience) is missing at submission, the system shall identify which specific field(s) are missing and shall not generate recommendations until they are provided.
@@ -160,8 +162,9 @@ This section carries forward and amends the user stories in `docs/backlog.md`. A
 - The user can submit without creating an account.
 - If planning organization(s), description, goal, or audience are missing, the system identifies exactly which fields are missing and does not generate recommendations.
 - If the user's organization is not available in the dataset, the system clearly states that the organization is not currently available and does not substitute or guess another organization.
+- *(Amendment, 2026-11-29, FR-1b/FR-1c)* If the user's organization is not available in the dataset, the user can instead type their organization's name for that session only. This does not create an account, does not register or verify the organization, and is not saved after the session. If the typed name matches an existing dataset organization, that organization is excluded from the session's own collaborator results.
 
-*(Amendment vs. backlog: adds the planning-organization field, the missing-field behavior, controlled (dataset-only) organization selection, and the unavailable-organization message — none of which the original backlog specified.)*
+*(Amendment vs. backlog: adds the planning-organization field, the missing-field behavior, controlled (dataset-only) organization selection, and the unavailable-organization message — none of which the original backlog specified. Further amended 2026-11-29 to add the session-only unverified-name path above, in response to real usability feedback that requiring a dataset match blocked anyone whose organization isn't in the sample dataset from using the planning feature at all.)*
 
 ### US-02 — Find Potential Collaborators (amends backlog US-02)
 **As a** student organization e-board member, **I want to** see organizations that may be good collaborators, **so that** I do not have to search for possible partners manually.
@@ -255,7 +258,7 @@ These are cross-cutting rules that apply across all features:
 |---|---|
 | Required field(s) missing at submission | Identify the specific missing field(s); do not generate recommendations |
 | Required field contains only whitespace | Treated as missing; same behavior as an empty field |
-| The user's organization is not available in the dataset | State clearly that the organization is not currently available; do not substitute or guess another organization |
+| The user's organization is not available in the dataset | State clearly that the organization is not currently available; do not substitute or guess another organization; offer the session-only unverified-name path (FR-1b) as the alternative, clearly labeled as not an account or registration |
 | Event description, goal, or audience present but too vague to support meaningful matching | Do not fabricate results; tell the user more detail is needed and identify which field(s) should be clarified |
 | No sufficiently relevant collaborator in dataset | State clearly that no strong collaborator match was found in the available data |
 | No sufficiently similar event in dataset | State clearly that no sufficiently similar events were found in the available data |
@@ -306,6 +309,8 @@ The following are genuinely unresolved at the product-decision level (CP-M2) bec
 7. **Future opportunity: easier organization contact** — Participants in the informal research expressed interest in an easier way to contact or indicate interest in collaborating with another organization (`docs/research/user-interviews.md`). Direct messaging and automatic contact remain out of scope for the MVP (§11). This is noted here as a candidate for future scope discussion, not as an MVP requirement, and should not be added to the MVP without a separate scope review.
 
 Resolved since the previous draft (no longer open): the academic-year definition (§7.3, FR-14), whitespace/vague-input handling at the product level (§7.1, FR-4a/FR-4b), the minimum dataset fields (§5), and filter criteria — filtering remains a Could Have outside MVP scope and is not a blocker for launch. Informal user research has also been conducted (§13, item 5) and supports the core problem framing in §1; broader research and the dataset audit remain open. Also resolved: planning organizations must be selected from the dataset rather than entered as free text, with a defined message when the user's organization is not in the dataset (§6, §7.1, FR-1/FR-1a, US-01); and the reference date used to prioritize similar events by academic year is the preferred timeframe when provided, otherwise the current session date (§7.3, FR-14, US-03).
+
+8. **(2026-11-29) Resolved: unverified organizations.** Hands-on use of the CP-M4 build surfaced that requiring a dataset match for every planning organization blocks anyone whose organization isn't in the (currently small, sample) dataset from using the planning feature at all. Resolved by FR-1b/FR-1c (§7.1) and the US-01 amendment (§8): a session-only, unverified organization name is now an explicit alternative to FR-1a's "not available" message, never added to or verified against the dataset, excluded from its own collaborator results on a best-effort name match. This does not relax FR-1's controlled-selection rule for the primary organization picker, and does not reopen §11's "creating or editing organization records" as in scope.
 
 ## 14. Success Criteria
 

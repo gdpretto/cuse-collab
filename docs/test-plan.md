@@ -15,13 +15,15 @@ Run with `npm test` from `web/`.
 
 | Acceptance criterion | Covered by |
 |---|---|
-| Select one or more planning organizations from the dataset (controlled, not free text) | `validatePlanningSession` — "accepts multiple planning organizations"; UI renders a fixed checkbox list, no free-text org field exists |
+| Select one or more planning organizations from the dataset (controlled, not free text) | `validatePlanningSession` — "accepts multiple planning organizations"; UI renders a fixed checkbox list for the primary selection. (A separate free-text field exists only for the FR-1b "not listed" exception below — it is not a substitute for this controlled list.) |
 | Enter event description, goal, and intended audience | `validatePlanningSession` — "passes with all required fields present" |
 | Optionally enter a preferred timeframe | Form field is optional; no validation requires it (not separately asserted — there's nothing to fail) |
 | Submit without creating an account | `route.test.ts` — "submits without any credentials"; there is no login/account code anywhere in the app to bypass |
 | If org/description/goal/audience missing, identify exactly which fields are missing, no recommendations generated | `validatePlanningSession` — blank-field cases (`it.each`); `route.test.ts` — "rejects a request missing required fields and names each one" |
 | Whitespace-only required field treated as missing | `validatePlanningSession` — "treats a whitespace-only field as missing" |
-| If the user's organization isn't in the dataset, state that clearly and don't substitute | **Not automated.** Implemented as a client-side "My organization isn't listed" checkbox in `PlanningSessionForm.tsx` that shows the required message. Manually verified in the browser; not covered by Jest because it never calls the server. |
+| If the user's organization isn't in the dataset, state that clearly and don't substitute | Still true and unchanged — see FR-1b/FR-1c below for the new alternative path this leads to. The "My organization isn't listed" checkbox itself is client-side UI, manually verified in the browser. |
+| **(Amendment 2026-11-29) FR-1b:** a session-only, unverified organization name is an alternative to a listed organization, not added to or verified against the dataset | `validatePlanningSession` — "accepts an unlisted organization name with no listed organizations at all"; "still requires something when neither a listed org nor an unlisted name is given" (confirms FR-1 is unchanged when no name is given); `route.test.ts` — "returns recommendations using only an unlisted organization name..." |
+| **(Amendment 2026-11-29) FR-1c:** a typed name matching a dataset organization (case-insensitive) excludes that organization from the session's own collaborator results | `findCollaborators` — "excludes a dataset organization whose name matches a typed unlisted organization name, case-insensitively"; `route.test.ts` — same test as above, asserts the matching name is excluded |
 
 ## US-02 — Find Potential Collaborators (Must)
 

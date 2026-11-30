@@ -21,6 +21,11 @@ import { EVENTS, SampleEvent } from "./dataset/events";
 
 export interface PlanningSessionInput {
   planningOrganizationIds: string[];
+  // PRD amendment 2026-11-29 (FR-1b/FR-1c): a session-only, unverified
+  // organization name, used only when the user's real organization isn't
+  // in the dataset. Never added to or checked against ORGANIZATIONS, never
+  // persisted — see the PRD amendment for the full rationale.
+  unlistedOrganizationName?: string;
   eventDescription: string;
   goal: string;
   audience: string;
@@ -42,11 +47,21 @@ export function validatePlanningSession(
   const validOrgIds = orgIds.filter((id) =>
     ORGANIZATIONS.some((org) => org.id === id)
   );
-  if (orgIds.length === 0) {
-    errors.planningOrganizationIds = "Select at least one planning organization.";
-  } else if (validOrgIds.length === 0) {
-    errors.planningOrganizationIds =
-      "None of the selected organizations are in the dataset.";
+  const hasUnlistedOrganizationName = Boolean(
+    input.unlistedOrganizationName?.trim()
+  );
+
+  // FR-1b: a non-blank unlisted organization name is a full alternative to
+  // selecting a listed organization, so it skips both checks below
+  // entirely — this preserves the exact original messages/behavior for
+  // every case where no unlisted name is given.
+  if (!hasUnlistedOrganizationName) {
+    if (orgIds.length === 0) {
+      errors.planningOrganizationIds = "Select at least one planning organization.";
+    } else if (validOrgIds.length === 0) {
+      errors.planningOrganizationIds =
+        "None of the selected organizations are in the dataset.";
+    }
   }
 
   if (!input.eventDescription?.trim()) {
@@ -90,8 +105,22 @@ export function findCollaborators(
 ): CollaboratorResult {
   const queryText = combinedQueryText(input);
   const planningOrgIds = new Set(input.planningOrganizationIds);
+  // FR-1c: a typed, unverified organization name also excludes its
+  // dataset namesake, the same as selecting it from the controlled list
+  // would — a best-effort name match, not proof of affiliation.
+  const unlistedOrgNameLower = input.unlistedOrganizationName
+    ?.trim()
+    .toLowerCase();
 
-  const candidates = ORGANIZATIONS.filter((org) => !planningOrgIds.has(org.id))
+  const candidates = ORGANIZATIONS.filter((org) => {
+    if (planningOrgIds.has(org.id)) {
+      return false;
+    }
+    if (unlistedOrgNameLower && org.name.toLowerCase() === unlistedOrgNameLower) {
+      return false;
+    }
+    return true;
+  })
     .map((org) => {
       const tags = matchedTags(queryText, [
         ...org.topicTags,

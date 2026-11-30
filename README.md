@@ -12,6 +12,12 @@ from a defined dataset, never invented.
 - A planning-session form: select one or more planning organizations
   (controlled list, not free text), enter a required event
   description/goal/audience, optional timeframe, no account needed.
+- **(Amendment 2026-11-29, PRD FR-1b/FR-1c)** If your organization isn't in
+  the sample dataset, you can type its name for that planning session
+  only — this does not create an account and does not add, verify, or
+  register the organization anywhere. If the typed name matches a dataset
+  organization, that organization is excluded from the session's own
+  collaborator results, the same as selecting it from the list would be.
 - Missing-field validation that names exactly which fields are missing.
 - Deterministic, rule-based **collaborator recommendations**, excluding
   the planning organization(s) themselves. Each explanation is grounded in
