@@ -224,6 +224,21 @@ label {
   margin-bottom: var(--space-2);
 }
 
+/* Reset browser default fieldset/legend styling so a fieldset-grouped
+   control (e.g. a checkbox group) looks identical to a plain label. */
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+legend {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
 textarea,
 input[type="text"],
 select {

@@ -129,10 +129,8 @@ export function PlanningSessionForm() {
         )}
 
         <div className="field">
-          <label htmlFor="planning-orgs">
-            Which organization(s) are planning this event?
-          </label>
-          <div id="planning-orgs">
+          <fieldset>
+            <legend>Which organization(s) are planning this event?</legend>
             {ORGANIZATIONS.map((org) => (
               <div key={org.id}>
                 <label>
@@ -155,7 +153,7 @@ export function PlanningSessionForm() {
                 My organization isn&apos;t listed here
               </label>
             </div>
-          </div>
+          </fieldset>
           {orgNotListed && (
             <p className="field-error" role="alert">
               Your organization isn&apos;t currently available in CuseCollab&apos;s
@@ -401,11 +399,10 @@ function PlanningSessionResults({
         <div className="empty-panel">
           <h3>Not implemented yet</h3>
           <p>
-            Programming-gap analysis isn&apos;t built for this milestone. The
-            PRD itself leaves the insufficient-data threshold as an open,
-            unresolved decision (docs/02-prd.md §13), so this section is
-            honestly labeled as not-yet-implemented rather than faking a
-            result.
+            We don&apos;t yet have a reliable way to say whether a type of
+            programming is underrepresented in the available data. Rather
+            than guess, we&apos;re leaving this section out until that
+            comparison can be done responsibly.
           </p>
         </div>
       </section>
