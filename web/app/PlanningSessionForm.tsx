@@ -13,6 +13,29 @@ interface SessionResult {
   similarEvents: SimilarEventResult;
 }
 
+interface SessionSummary {
+  organizationNames: string[];
+  eventDescription: string;
+  goal: string;
+  audience: string;
+  timeframe: string;
+}
+
+function formatEventDate(date: string | undefined): string | null {
+  if (!date) {
+    return null;
+  }
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  return parsed.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
 export function PlanningSessionForm() {
   const [selectedOrgIds, setSelectedOrgIds] = useState<string[]>([]);
   const [orgNotListed, setOrgNotListed] = useState(false);
@@ -26,6 +49,7 @@ export function PlanningSessionForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SessionResult | null>(null);
+  const [summary, setSummary] = useState<SessionSummary | null>(null);
 
   function toggleOrg(id: string) {
     setSelectedOrgIds((prev) =>
@@ -65,6 +89,15 @@ export function PlanningSessionForm() {
 
       const data = await response.json();
       setResult(data);
+      setSummary({
+        organizationNames: ORGANIZATIONS.filter((org) =>
+          selectedOrgIds.includes(org.id)
+        ).map((org) => org.name),
+        eventDescription,
+        goal,
+        audience,
+        timeframe,
+      });
     } catch {
       setFormError("Couldn't reach the server. Please try again.");
     } finally {
@@ -74,6 +107,10 @@ export function PlanningSessionForm() {
 
   return (
     <section className="intake">
+      <span className="badge">
+        Sample data — the organizations and events shown are a small
+        placeholder dataset, not CuseCollab&apos;s real records yet
+      </span>
       <p className="intro-line">
         Student org event planning, grounded in what&apos;s already happening on
         campus
@@ -203,14 +240,84 @@ export function PlanningSessionForm() {
         </div>
       </form>
 
-      {result && <PlanningSessionResults result={result} />}
+      {result && summary && (
+        <PlanningSessionResults result={result} summary={summary} />
+      )}
     </section>
   );
 }
 
-function PlanningSessionResults({ result }: { result: SessionResult }) {
+function summaryText(summary: SessionSummary): string {
+  const lines = [
+    `Planning organization(s): ${summary.organizationNames.join(", ") || "none selected"}`,
+    `Event: ${summary.eventDescription}`,
+    `Goal: ${summary.goal}`,
+    `Audience: ${summary.audience}`,
+  ];
+  if (summary.timeframe) {
+    lines.push(`Timeframe: ${summary.timeframe}`);
+  }
+  return lines.join("\n");
+}
+
+function PlanningSessionSummary({ summary }: { summary: SessionSummary }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(summaryText(summary));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard access can fail (permissions, insecure context, etc.) —
+      // not a core feature, so fail quietly rather than showing an error.
+    }
+  }
+
+  return (
+    <section className="event-recap">
+      <p className="recap-label">Your event idea</p>
+      <h2>{summary.eventDescription}</h2>
+      <dl className="recap-meta">
+        <div>
+          <dt>Planning organization(s)</dt>
+          <dd>{summary.organizationNames.join(", ") || "None selected"}</dd>
+        </div>
+        <div>
+          <dt>Goal</dt>
+          <dd>{summary.goal}</dd>
+        </div>
+        <div>
+          <dt>Audience</dt>
+          <dd>{summary.audience}</dd>
+        </div>
+        {summary.timeframe && (
+          <div>
+            <dt>Timeframe</dt>
+            <dd>{summary.timeframe}</dd>
+          </div>
+        )}
+      </dl>
+      <p className="actions">
+        <button type="button" className="btn-ghost" onClick={handleCopy}>
+          {copied ? "Copied!" : "Copy summary"}
+        </button>
+      </p>
+    </section>
+  );
+}
+
+function PlanningSessionResults({
+  result,
+  summary,
+}: {
+  result: SessionResult;
+  summary: SessionSummary;
+}) {
   return (
     <>
+      <PlanningSessionSummary summary={summary} />
+
       <section className="rec-section collab" aria-labelledby="collab-heading">
         <span className="section-tab" id="collab-heading">
           Potential collaborators
@@ -270,7 +377,12 @@ function PlanningSessionResults({ result }: { result: SessionResult }) {
                 {match.hostOrganization && (
                   <p className="host">
                     Hosted by {match.hostOrganization.name}
+                    {formatEventDate(match.event.date) &&
+                      ` · ${formatEventDate(match.event.date)}`}
                   </p>
+                )}
+                {!match.hostOrganization && formatEventDate(match.event.date) && (
+                  <p className="host">{formatEventDate(match.event.date)}</p>
                 )}
                 <p className="why">
                   <strong>Why this is similar:</strong> {match.explanation}

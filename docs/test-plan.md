@@ -29,7 +29,7 @@ Run with `npm test` from `web/`.
 |---|---|
 | Returns organizations from the dataset relevant to the event | `findCollaborators` — "finds organizations with a concrete topic overlap" |
 | Planning organization(s) never appear in their own results | `findCollaborators` — "excludes the planning organization(s) from its own recommendations" |
-| Each result includes name, available info, and an explanation citing a concrete characteristic | `findCollaborators` — "every match includes an explanation citing a concrete matched characteristic" |
+| Each result includes name, available info, and an explanation citing a concrete characteristic | `findCollaborators` — "every match includes an explanation citing a concrete matched characteristic"; "grounds the explanation in the organization's actual mission, not just a tag list" |
 | Never claims an organization has agreed to collaborate | `findCollaborators` — "never implies a recommended organization has agreed to collaborate" |
 | No fabricated results when nothing matches | `findCollaborators` — "returns a clear no-match message instead of fabricating a result"; `route.test.ts` — "returns explicit no-match messages" |
 
@@ -38,7 +38,7 @@ Run with `npm test` from `web/`.
 | Acceptance criterion | Covered by |
 |---|---|
 | Shows dataset events similar in topic/audience/programming type, not by date alone | `findSimilarEvents` — "finds events with a concrete topic overlap"; "does not match on date alone" |
-| Each result includes event name, host org (when available), and an explanation | `findSimilarEvents` — "includes the hosting organization and an explanation" |
+| Each result includes event name, host org (when available), and an explanation | `findSimilarEvents` — "includes the hosting organization and an explanation"; "grounds the explanation in the event's actual description, not just a tag list". The event date is also shown in the UI when present (`SampleEvent.date` is optional, matching FR-13's "when available"), though the date display itself is a UI concern not separately unit-tested. |
 | **Known, intentional gap:** academic-year prioritization of results by reference date (FR-14) | **Not implemented.** `timeframe` is free text in the PRD's own user flow; reliably parsing it into a real date wasn't attempted under CP-M4 time constraints. Documented in `recommendation-engine.ts`'s top comment. Results are ordered by match strength only. |
 | No fabricated results when nothing matches | `findSimilarEvents` — "returns a clear no-match message instead of fabricating a result" |
 
@@ -53,6 +53,27 @@ concrete matched tag.
 Covered by the "no-match" tests listed under US-02 and US-03 above, plus
 `route.test.ts` — "returns explicit no-match messages instead of
 fabricating results" (checks both sections together in one request).
+
+## UI polish (not separately acceptance-criteria-mapped)
+
+A few results-page improvements aren't tied to a specific PRD acceptance
+criterion but support US-05 (understanding recommendations) and the
+overall product goal of feeling like a real tool, not a demo:
+- An event-idea summary (planning org(s), description, goal, audience,
+  timeframe) at the top of the results, so recommendations have context.
+- A "Copy summary" button using the browser's built-in clipboard API — no
+  new dependency, and copy failures (e.g. an insecure context) fail
+  silently rather than erroring, since it's a convenience, not a core
+  feature.
+- The sample-data disclaimer badge now lives on the planning form itself
+  (previously it only existed on the separate `/event-plans` CRUD page and
+  in this repo's docs).
+- The `/event-plans` D08 CRUD demo is no longer linked from the homepage
+  (see README), so the main experience is just the planning flow.
+
+These are UI-only changes with no new validation/matching logic, so they
+aren't covered by new Jest tests — verified manually via the rendered
+page and live `curl` requests instead.
 
 ## Explicitly not covered this milestone
 

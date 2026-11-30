@@ -99,6 +99,15 @@ describe("findCollaborators (US-02)", () => {
     }
   });
 
+  it("grounds the explanation in the organization's actual mission, not just a tag list", () => {
+    const result = findCollaborators(clothingSwapInput);
+    const ecoReps = result.matches.find(
+      (m) => m.organization.name === "EcoReps"
+    );
+    expect(ecoReps).toBeDefined();
+    expect(ecoReps!.explanation).toContain(ecoReps!.organization.mission);
+  });
+
   it("returns a clear no-match message instead of fabricating a result (FR-22)", () => {
     const result = findCollaborators(noMatchInput);
     expect(result.matches).toEqual([]);
@@ -124,6 +133,15 @@ describe("findSimilarEvents (US-03)", () => {
       "Residence Hall Association"
     );
     expect(closetSwap?.explanation).toContain("Campus Closet Swap");
+  });
+
+  it("grounds the explanation in the event's actual description, not just a tag list", () => {
+    const result = findSimilarEvents(clothingSwapInput);
+    const closetSwap = result.matches.find(
+      (m) => m.event.name === "Campus Closet Swap"
+    );
+    expect(closetSwap).toBeDefined();
+    expect(closetSwap!.explanation).toContain(closetSwap!.event.description);
   });
 
   it("does not match on date alone (FR-12)", () => {

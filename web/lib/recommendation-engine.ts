@@ -113,7 +113,7 @@ export function findCollaborators(
   const matches: CollaboratorMatch[] = candidates.map((candidate) => ({
     organization: candidate.organization,
     matchedTags: candidate.matchedTags,
-    explanation: `${candidate.organization.name} may be a good collaborator because your event shares a focus on ${candidate.matchedTags.join(", ")}.`,
+    explanation: `${candidate.organization.name} may be a good collaborator: ${candidate.organization.mission} Your event shares a focus on ${candidate.matchedTags.join(", ")}.`,
   }));
 
   return { matches };
@@ -160,7 +160,7 @@ export function findSimilarEvents(
       (org) => org.id === candidate.event.hostOrganizationId
     ),
     matchedTags: candidate.matchedTags,
-    explanation: `"${candidate.event.name}" is similar because it shares a focus on ${candidate.matchedTags.join(", ")}.`,
+    explanation: `"${candidate.event.name}" is similar: ${candidate.event.description} It shares a focus on ${candidate.matchedTags.join(", ")} with your event idea.`,
   }));
 
   return { matches };

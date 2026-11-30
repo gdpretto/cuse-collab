@@ -14,12 +14,19 @@ from a defined dataset, never invented.
   description/goal/audience, optional timeframe, no account needed.
 - Missing-field validation that names exactly which fields are missing.
 - Deterministic, rule-based **collaborator recommendations**, excluding
-  the planning organization(s) themselves, each with an explanation citing
-  a concrete shared topic/audience.
+  the planning organization(s) themselves. Each explanation is grounded in
+  the organization's actual mission text plus the concrete shared
+  topic/audience, not just a bare list of matched keywords.
 - Deterministic **similar-event recommendations**, using the same
-  topic/audience matching (never matched on date alone).
+  topic/audience matching (never matched on date alone), showing the
+  hosting organization and event date when the dataset has them.
 - Honest "no match found" messages instead of fabricated results when
   nothing in the dataset is relevant.
+- A summary of the submitted event idea at the top of the results, with a
+  one-click "Copy summary" button (plain `navigator.clipboard`, no new
+  dependency).
+- A visible "sample data" disclaimer on the planning form itself, not just
+  in this README.
 
 **Not implemented this milestone (see `docs/test-plan.md` for the full,
 acceptance-criteria-level breakdown):**
@@ -42,8 +49,10 @@ operating student organizations or real documented campus events.
 There is also a separate `/event-plans` feature (create/view/edit/delete
 "event plans") — that's an IST300 D08 CRUD-assignment exercise, explicitly
 **not** part of CuseCollab's product scope (see `docs/backlog.md`,
-`docs/02-prd.md`). It's left in the repo, tested, and working, but it is
-not what this milestone should be evaluated against.
+`docs/02-prd.md`). It's left in the repo, tested, and working, and still
+reachable directly at `/event-plans`, but it's no longer linked from the
+homepage — the planning-session flow is the only thing on the main page
+now, and is what this milestone should be evaluated against.
 
 ## Running from a clean clone
 

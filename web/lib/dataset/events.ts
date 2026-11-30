@@ -10,7 +10,7 @@ export interface SampleEvent {
   name: string;
   hostOrganizationId: string;
   description: string;
-  date: string; // ISO date (YYYY-MM-DD)
+  date?: string; // ISO date (YYYY-MM-DD), when known (FR-13: "when available")
   topicTags: string[];
   audienceTags: string[];
 }
