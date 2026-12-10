@@ -16,6 +16,12 @@ export interface SampleEvent {
   id: string;
   name: string;
   hostOrganizationId: string;
+  // Whether the cited source explicitly labels hostOrganizationId as this
+  // event's organizer, vs. it being inferred some other way (see
+  // psych-club-study-session below for the one case where this is
+  // false). Stage 3 (2026-12-11) surfaces this in the UI rather than
+  // only in a code comment, so the distinction is never silently lost.
+  organizerConfirmed: boolean;
   description: string;
   date?: string; // ISO date (YYYY-MM-DD), when known (FR-13: "when available")
   topicTags: string[];
@@ -30,6 +36,7 @@ export const EVENTS: SampleEvent[] = [
     id: "psych-club-winter-holidays",
     name: "Psychology Club Winter Holidays Event",
     hostOrganizationId: "psychology-club",
+    organizerConfirmed: true,
     description:
       "A celebration to end the semester and get into the holiday spirit, with festive activities and treats before finals.",
     date: "2026-12-01",
@@ -50,6 +57,7 @@ export const EVENTS: SampleEvent[] = [
     // this one as "source-confirmed organizer" — only the name/date/time
     // are directly confirmed.
     hostOrganizationId: "psychology-club",
+    organizerConfirmed: false,
     description:
       "A study session for psychology students, part of the club's regular semester programming.",
     date: "2026-12-08",
@@ -63,6 +71,7 @@ export const EVENTS: SampleEvent[] = [
     id: "ifc-spring-meet-and-greet",
     name: "IFC Spring Meet and Greet",
     hostOrganizationId: "interfraternity-council",
+    organizerConfirmed: true,
     description:
       "A recruitment event where students can meet Syracuse's fraternity chapters ahead of spring recruitment.",
     date: "2027-01-20",
@@ -76,6 +85,7 @@ export const EVENTS: SampleEvent[] = [
     id: "sga-wellness-drop-in",
     name: "SGA Wellness Drop-In",
     hostOrganizationId: "student-government-association",
+    organizerConfirmed: true,
     description:
       "A recurring evening drop-in session offering wellness programming for students.",
     date: "2026-12-11",

@@ -28,9 +28,23 @@
 // learned or inferred — while directly fixing the two problems above.
 // See docs/test-plan.md for the before/after scenario comparisons that
 // motivated this.
+//
+// Stage 3 (2026-12-11): implements FR-14 (previously an open TODO).
+// `findSimilarEvents` now computes each event's past/upcoming status and
+// an academic-year-based prioritization against a reference date — see
+// that function and `./date-utils` for the full design (why dates are
+// handled as plain strings, never `Date` objects, to stay immune to
+// timezone shifting).
 
 import { ORGANIZATIONS, SampleOrganization } from "./dataset/organizations";
 import { EVENTS, SampleEvent } from "./dataset/events";
+import {
+  EventTimingStatus,
+  getEventTimingStatus,
+  getTodayIsoDate,
+  isSameAcademicYear,
+  parseTimeframe,
+} from "./date-utils";
 
 export interface PlanningSessionInput {
   planningOrganizationIds: string[];
@@ -310,17 +324,56 @@ export interface SimilarEventMatch {
   hostOrganization: SampleOrganization | undefined;
   matchedTags: string[];
   explanation: string;
+  // Stage 3 (2026-12-11) additions — all computed fresh against the
+  // current/reference date, never stored or hardcoded.
+  status: EventTimingStatus;
+  // True only when the user's timeframe parsed to an exact date that
+  // equals this event's date. The only "timing overlap" ever stated
+  // outright, since it needs no inference.
+  isSameDayAsReferenceDate: boolean;
+  // Whether this event falls in the same Aug 1-Jul 31 academic year as
+  // the reference date (FR-14). Used as a secondary ordering tiebreaker
+  // only — see findSimilarEvents below for why topic relevance stays
+  // primary.
+  inReferenceAcademicYear: boolean;
 }
 
 export interface SimilarEventResult {
   matches: SimilarEventMatch[];
   noMatchMessage?: string;
+  // Set only when the user supplied a timeframe that could NOT be used
+  // as an exact date (vague text, or a recognizable-but-invalid date) —
+  // so the student is told plainly that today's date was used for
+  // academic-year prioritization instead of guessing what they meant.
+  // Never set when no timeframe was given at all, or when it parsed
+  // successfully (the date itself, via isSameDayAsReferenceDate/
+  // inReferenceAcademicYear on matches, speaks for itself in that case).
+  timeframeNotice?: string;
 }
 
 export function findSimilarEvents(
-  input: PlanningSessionInput
+  input: PlanningSessionInput,
+  options?: { now?: Date }
 ): SimilarEventResult {
   const queryText = combinedQueryText(input);
+  const today = getTodayIsoDate(options?.now);
+
+  // FR-14: the reference date is the user's preferred timeframe when it
+  // parses to an exact date, otherwise the current session date (today).
+  // This always resolves to a concrete date — there's no "skip
+  // prioritization" path — but a vague/invalid timeframe still produces an
+  // honest notice to the student (never implying their original wording
+  // was understood as a specific date).
+  const timeframeParse = parseTimeframe(input.timeframe);
+  const referenceDate =
+    timeframeParse.status === "parsed" ? timeframeParse.isoDate : today;
+
+  let timeframeNotice: string | undefined;
+  if (timeframeParse.status === "invalid") {
+    timeframeNotice = `The date in your timeframe ("${input.timeframe}") doesn't appear to be a valid calendar date, so today's date was used instead to prioritize similar events by academic year.`;
+  } else if (timeframeParse.status === "unrecognized") {
+    timeframeNotice = `Your timeframe ("${input.timeframe}") wasn't recognized as an exact date, so today's date was used instead to prioritize similar events by academic year.`;
+  }
 
   const topicDocumentFrequency = buildTagDocumentFrequency(EVENTS, "topicTags");
   const audienceDocumentFrequency = buildTagDocumentFrequency(
@@ -339,13 +392,32 @@ export function findSimilarEvents(
     ),
   }))
     .filter((candidate) => candidate.topicScore >= MIN_RELEVANCE_SCORE)
-    .sort((a, b) => b.totalScore - a.totalScore);
+    // Topic/audience relevance is always the primary sort key. Academic-
+    // year membership is only a tiebreaker for otherwise-equally-relevant
+    // events — per the user's explicit decision that an event must not
+    // outrank a more topically relevant one purely for being in the
+    // "right" academic year. This satisfies FR-14 ("prioritize... over")
+    // as ordering/emphasis among qualifying matches, not as a way to
+    // outrank genuine relevance.
+    .sort((a, b) => {
+      if (b.totalScore !== a.totalScore) {
+        return b.totalScore - a.totalScore;
+      }
+      const aInYear = a.event.date
+        ? isSameAcademicYear(a.event.date, referenceDate)
+        : false;
+      const bInYear = b.event.date
+        ? isSameAcademicYear(b.event.date, referenceDate)
+        : false;
+      return Number(bInYear) - Number(aInYear);
+    });
 
   if (candidates.length === 0) {
     return {
       matches: [],
       noMatchMessage:
         "No sufficiently similar events were found in the available data.",
+      timeframeNotice,
     };
   }
 
@@ -356,7 +428,14 @@ export function findSimilarEvents(
     ),
     matchedTags: [...candidate.matchedTopicTags, ...candidate.matchedAudienceTags],
     explanation: `"${candidate.event.name}" is similar: ${candidate.event.description} It shares a focus on ${candidate.matchedTopicTags.join(", ")} with your event idea.`,
+    status: getEventTimingStatus(candidate.event.date, today),
+    isSameDayAsReferenceDate:
+      timeframeParse.status === "parsed" &&
+      candidate.event.date === referenceDate,
+    inReferenceAcademicYear: candidate.event.date
+      ? isSameAcademicYear(candidate.event.date, referenceDate)
+      : false,
   }));
 
-  return { matches };
+  return { matches, timeframeNotice };
 }

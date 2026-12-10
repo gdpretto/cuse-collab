@@ -357,6 +357,99 @@ describe("findSimilarEvents (US-03): real, sourced events", () => {
   });
 });
 
+describe("findSimilarEvents (Stage 3): dynamic status and timeframe handling against real dataset", () => {
+  // Fixed `now` so these never depend on the actual day the suite runs —
+  // see lib/__tests__/date-utils.test.ts for the timezone-handling tests
+  // this relies on.
+  const now = new Date("2026-12-10T12:00:00-05:00");
+
+  it("computes past/upcoming status dynamically from each event's real date, not a stored or hardcoded label", () => {
+    const result = findSimilarEvents(psychStudySupportInput, { now });
+    const winterHolidays = result.matches.find(
+      (m) => m.event.name === "Psychology Club Winter Holidays Event"
+    );
+    const studySession = result.matches.find(
+      (m) => m.event.name === "Psychology Club Study Session Event"
+    );
+    expect(winterHolidays?.status).toBe("past"); // 2026-12-01, before `now`
+    expect(studySession?.status).toBe("past"); // 2026-12-08, before `now`
+  });
+
+  it("flags an exact same-day match only when the user's timeframe parses to that exact date", () => {
+    const result = findSimilarEvents(
+      { ...greekRecruitmentInput, timeframe: "January 20, 2027" },
+      { now }
+    );
+    const ifcEvent = result.matches.find(
+      (m) => m.event.name === "IFC Spring Meet and Greet"
+    );
+    expect(ifcEvent).toBeDefined();
+    expect(ifcEvent!.status).toBe("upcoming");
+    expect(ifcEvent!.isSameDayAsReferenceDate).toBe(true);
+  });
+
+  it("does not flag a same-day match for a timeframe on a different date", () => {
+    const result = findSimilarEvents(
+      { ...greekRecruitmentInput, timeframe: "January 21, 2027" },
+      { now }
+    );
+    const ifcEvent = result.matches.find(
+      (m) => m.event.name === "IFC Spring Meet and Greet"
+    );
+    expect(ifcEvent!.isSameDayAsReferenceDate).toBe(false);
+  });
+
+  it("gives no timeframe notice and no same-day claim when no timeframe was entered at all", () => {
+    const result = findSimilarEvents(psychStudySupportInput, { now });
+    expect(result.timeframeNotice).toBeUndefined();
+    for (const match of result.matches) {
+      expect(match.isSameDayAsReferenceDate).toBe(false);
+    }
+  });
+
+  it("tells the student plainly when their timeframe was too vague to use as an exact date", () => {
+    const result = findSimilarEvents(
+      { ...psychStudySupportInput, timeframe: "sometime next semester" },
+      { now }
+    );
+    expect(result.timeframeNotice).toContain("wasn't recognized as an exact date");
+    expect(result.timeframeNotice).toContain("today's date was used instead");
+  });
+
+  it("tells the student plainly when their timeframe looked like a date but wasn't a valid one", () => {
+    const result = findSimilarEvents(
+      { ...psychStudySupportInput, timeframe: "February 30, 2026" },
+      { now }
+    );
+    expect(result.timeframeNotice).toContain("doesn't appear to be a valid calendar date");
+  });
+
+  it("never claims an event conflict — only ever states a positive same-day/academic-year relationship", () => {
+    const result = findSimilarEvents(
+      { ...greekRecruitmentInput, timeframe: "January 20, 2027" },
+      { now }
+    );
+    for (const match of result.matches) {
+      expect(match.explanation.toLowerCase()).not.toContain("conflict");
+    }
+    expect(result.timeframeNotice ?? "").not.toContain("conflict");
+  });
+
+  it("surfaces organizer-confirmation status accurately instead of presenting an inference as a confirmed fact", () => {
+    const result = findSimilarEvents(psychStudySupportInput, { now });
+    const winterHolidays = result.matches.find(
+      (m) => m.event.name === "Psychology Club Winter Holidays Event"
+    );
+    const studySession = result.matches.find(
+      (m) => m.event.name === "Psychology Club Study Session Event"
+    );
+    expect(winterHolidays?.event.organizerConfirmed).toBe(true);
+    // The one event whose organizer is inferred from its own title, not
+    // independently confirmed by the source — see events.ts.
+    expect(studySession?.event.organizerConfirmed).toBe(false);
+  });
+});
+
 describe("tag weighting is recomputed from the dataset, not hardcoded (dataset growth)", () => {
   // These exercise `buildTagDocumentFrequency`/`tagWeight` directly against
   // small synthetic datasets, instead of the real one, specifically to

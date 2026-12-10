@@ -25,7 +25,14 @@ from a defined dataset, never invented.
   topic/audience, not just a bare list of matched keywords.
 - Deterministic **similar-event recommendations**, using the same
   topic/audience matching (never matched on date alone), showing the
-  hosting organization and event date when the dataset has them.
+  hosting organization, event date, a dynamically computed past/upcoming
+  status, and a link to the event's cited source.
+- A preferred timeframe (optional free text) is parsed deterministically
+  into an exact date when unambiguous (e.g. "December 11, 2026"); a vague
+  or invalid timeframe falls back to the current date and the student is
+  told so plainly, rather than guessing a date. Academic-year
+  prioritization (FR-14) ranks by this reference date, but only as a
+  tiebreaker — topic relevance always comes first.
 - Honest "no match found" messages instead of fabricated results when
   nothing in the dataset is relevant.
 - A summary of the submitted event idea at the top of the results, with a
@@ -40,8 +47,9 @@ acceptance-criteria-level breakdown):**
   insufficient-data threshold as an unresolved decision, so the UI
   honestly labels this section "not implemented yet" rather than faking a
   result.
-- Vague-input detection (FR-4b) and academic-year result prioritization by
-  timeframe (FR-14) — both documented, intentional simplifications.
+- Vague-input detection (FR-4b) — a documented, intentional simplification.
+  (FR-14's academic-year prioritization was implemented 2026-12-11; see
+  above.)
 - Supabase / a real database — a deliberate decision, not an oversight;
   see `docs/decisions/002-no-external-database-before-demo.md`. Nothing is
   persisted; every planning session is computed fresh from the dataset

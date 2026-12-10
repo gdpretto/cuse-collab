@@ -359,6 +359,39 @@ select:focus {
   background: rgba(138, 50, 0, 0.08);
 }
 
+/* ---------- Results sections (folder-tab layout) ---------- */
+
+.rec-section {
+  margin-top: var(--space-8);
+}
+
+.rec-section:first-of-type {
+  margin-top: var(--space-7);
+}
+
+.section-tab {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  color: var(--paper);
+  background: var(--orange-deep);
+  padding: var(--space-2) var(--space-5);
+  border-radius: 4px 4px 0 0;
+}
+
+.section-rule {
+  border: none;
+  border-top: 4px solid var(--orange-deep);
+  margin: 0 0 var(--space-5);
+}
+
+.section-intro {
+  color: var(--ink-soft);
+  max-width: 62ch;
+  margin-bottom: var(--space-5);
+}
+
 /* ---------- Cards (event plan list) ---------- */
 
 .card-grid {
@@ -407,6 +440,89 @@ select:focus {
 .card .actions {
   margin-top: var(--space-4);
   gap: var(--space-3);
+}
+
+/* ---------- Event timing / status badges (Stage 3) ---------- */
+
+.event-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.event-date {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.status-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  background: var(--paper-dim);
+}
+
+.status-upcoming {
+  color: var(--moss);
+  border-color: var(--moss);
+  background: rgba(63, 78, 45, 0.08);
+}
+
+.status-today {
+  color: var(--orange-deep);
+  border-color: var(--orange-deep);
+  background: rgba(138, 50, 0, 0.08);
+}
+
+.status-same-day {
+  color: var(--navy);
+  border-color: var(--navy);
+  background: rgba(31, 46, 60, 0.08);
+}
+
+.timeframe-notice {
+  border-left: 3px solid var(--line);
+  padding-left: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.source-link {
+  margin: var(--space-3) 0 0;
+  font-size: 0.875rem;
+}
+
+/* ---------- Next steps ---------- */
+
+.next-steps {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: var(--space-5) var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.next-steps h2 {
+  font-size: var(--fs-md);
+  margin-bottom: var(--space-3);
+}
+
+.next-steps ul {
+  margin: 0;
+  padding-left: 1.25em;
+}
+
+.next-steps li {
+  margin-bottom: var(--space-2);
+}
+
+.next-steps li:last-child {
+  margin-bottom: 0;
 }
 
 /* ---------- Empty / not-found panels ---------- */
@@ -471,6 +587,9 @@ select:focus {
   }
   .intake h1 {
     font-size: var(--fs-xl);
+  }
+  .next-steps {
+    padding: var(--space-5);
   }
 }
 

@@ -7,6 +7,8 @@ that it's planned.
 
 Test files:
 - `web/lib/__tests__/recommendation-engine.test.ts`
+- `web/lib/__tests__/recommendation-engine.timeframe.test.ts`
+- `web/lib/__tests__/date-utils.test.ts`
 - `web/app/api/planning-sessions/__tests__/route.test.ts`
 
 Run with `npm test` from `web/`.
@@ -46,8 +48,9 @@ Run with `npm test` from `web/`.
 | Acceptance criterion | Covered by |
 |---|---|
 | Shows dataset events similar in topic/audience/programming type, not by date alone | `findSimilarEvents` — "a psychology-focused idea surfaces the real Psychology Club events"; "does not match on date alone"; "the SGA Wellness Drop-In no longer matches purely on the single generic tag 'wellness'" (same weighted-relevance fix as US-02, applied to events) |
-| Each result includes event name, host org (when available), and an explanation | `findSimilarEvents` — "includes the hosting organization and an explanation"; "grounds the explanation in the event's actual description, not just a tag list". The event date is also shown in the UI when present (`SampleEvent.date` is optional, matching FR-13's "when available"), though the date display itself is a UI concern not separately unit-tested. |
-| **Known, intentional gap:** academic-year prioritization of results by reference date (FR-14) | **Not implemented.** `timeframe` is free text in the PRD's own user flow; reliably parsing it into a real date wasn't attempted under CP-M4 time constraints. Documented in `recommendation-engine.ts`'s top comment. Results are ordered by match strength only. |
+| Each result includes event name, host org (when available), and an explanation | `findSimilarEvents` — "includes the hosting organization and an explanation"; "grounds the explanation in the event's actual description, not just a tag list". The event date, dynamically computed status badge, and a link to the event's source are shown in the UI (`PlanningSessionForm.tsx`). |
+| **(2026-12-11) Resolved — FR-14: academic-year prioritization of results by reference date.** | `date-utils.test.ts` — full coverage of the date parser (valid ISO/slash/written formats, no-year/vague text, invalid calendar dates, leap years including century-year edge cases) and of academic-year-boundary math (`academicYearStart`/`isSameAcademicYear` around Jul 31/Aug 1). `recommendation-engine.test.ts`, describe block "findSimilarEvents (Stage 3): dynamic status and timeframe handling against real dataset" — dynamic past/upcoming status, same-day flag, timeframe notices for vague/invalid input, organizer-confirmation accuracy. `recommendation-engine.timeframe.test.ts` — a synthetic-dataset suite proving topic relevance always outranks academic-year membership (the real 4-event dataset can't by itself prove this; see that file's header comment). |
+| Event status (past/upcoming/today) is computed dynamically from the real stored date against the actual current date, never hardcoded | `date-utils.test.ts` — `getEventTimingStatus` tests; `getTodayIsoDate` tests confirm it reads the real current date (injectable in tests only) in the America/New_York timezone, not the server/test runner's ambient timezone or UTC |
 | No fabricated results when nothing matches | `findSimilarEvents` — "returns a clear no-match message instead of fabricating a result" |
 
 ## US-05 — Understand Recommendations (Must)
@@ -78,10 +81,25 @@ overall product goal of feeling like a real tool, not a demo:
   in this repo's docs).
 - The `/event-plans` D08 CRUD demo is no longer linked from the homepage
   (see README), so the main experience is just the planning flow.
+- **(2026-12-11, Stage 3)** Results sections (`.rec-section`/`.section-tab`/
+  `.section-rule`/`.section-intro`) now have real CSS — these classes were
+  already used in the JSX before this stage but had no styles defined at
+  all, so the results page rendered with almost no visual hierarchy.
+  Event/organization cards now show a source link (descriptive accessible
+  link text, opens in a new tab) and event cards show a status badge and,
+  when applicable, a same-day badge (real text, not color-only, for
+  accessibility). A "Next steps" section follows the results, with three
+  static items: review the shown partners/events, use official campus
+  channels to reach out (CuseCollab doesn't contact anyone), and verify
+  upcoming events directly before making scheduling decisions. The
+  timeframe field now has a descriptive hint with a worked example.
 
 These are UI-only changes with no new validation/matching logic, so they
-aren't covered by new Jest tests — verified manually via the rendered
-page and live `curl` requests instead.
+aren't covered by new Jest tests — verified against the live dev server
+via `curl` (the API responses the UI renders) and compiled-bundle
+inspection; see the Stage 3 commit message for the exact scenarios
+checked. No real browser-automation tool was available this session, so
+manual browser click-through was handed to the user instead of done here.
 
 ## Explicitly not covered this milestone
 

@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { ORGANIZATIONS } from "@/lib/dataset/organizations";
+import { EventTimingStatus, formatIsoDateLong } from "@/lib/date-utils";
 import {
   CollaboratorResult,
   PlanningSessionValidationErrors,
@@ -23,19 +24,15 @@ interface SessionSummary {
 }
 
 function formatEventDate(date: string | undefined): string | null {
-  if (!date) {
-    return null;
-  }
-  const parsed = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) {
-    return null;
-  }
-  return parsed.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  return date ? formatIsoDateLong(date) : null;
 }
+
+const STATUS_LABELS: Record<EventTimingStatus, string> = {
+  past: "Past",
+  today: "Happening today",
+  upcoming: "Upcoming",
+  unknown: "Date not confirmed",
+};
 
 export function PlanningSessionForm() {
   const [selectedOrgIds, setSelectedOrgIds] = useState<string[]>([]);
@@ -249,7 +246,14 @@ export function PlanningSessionForm() {
             type="text"
             value={timeframe}
             onChange={(e) => setTimeframe(e.target.value)}
+            aria-describedby="timeframe-hint"
           />
+          <p className="hint" id="timeframe-hint">
+            A specific date (e.g., &quot;December 11, 2026&quot;) lets us flag
+            same-day and same-academic-year events. A vague answer like
+            &quot;sometime next semester&quot; is fine too — we just won&apos;t
+            guess an exact date from it.
+          </p>
         </div>
 
         <div className="actions">
@@ -386,6 +390,16 @@ function PlanningSessionResults({
                     <span>{match.organization.mission}</span>
                   </p>
                 </div>
+                <p className="source-link">
+                  <a
+                    href={match.organization.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View official Syracuse source for ${match.organization.name} (opens in a new tab)`}
+                  >
+                    View source: {match.organization.sourceName}
+                  </a>
+                </p>
               </article>
             ))}
           </div>
@@ -400,6 +414,11 @@ function PlanningSessionResults({
         <p className="section-intro">
           Events already happening that cover similar ground.
         </p>
+        {result.similarEvents.timeframeNotice && (
+          <p className="hint timeframe-notice" role="status">
+            {result.similarEvents.timeframeNotice}
+          </p>
+        )}
         {result.similarEvents.matches.length === 0 ? (
           <div className="empty-panel">
             <h3>No similar events found</h3>
@@ -413,15 +432,37 @@ function PlanningSessionResults({
                 {match.hostOrganization && (
                   <p className="host">
                     Hosted by {match.hostOrganization.name}
-                    {formatEventDate(match.event.date) &&
-                      ` · ${formatEventDate(match.event.date)}`}
+                    {!match.event.organizerConfirmed &&
+                      " (inferred from the event's own title, not independently confirmed by the source)"}
                   </p>
                 )}
-                {!match.hostOrganization && formatEventDate(match.event.date) && (
-                  <p className="host">{formatEventDate(match.event.date)}</p>
-                )}
+                <p className="event-meta-row">
+                  {formatEventDate(match.event.date) && (
+                    <span className="event-date">
+                      {formatEventDate(match.event.date)}
+                    </span>
+                  )}
+                  <span className={`status-badge status-${match.status}`}>
+                    {STATUS_LABELS[match.status]}
+                  </span>
+                  {match.isSameDayAsReferenceDate && (
+                    <span className="status-badge status-same-day">
+                      Same day as your planned timeframe
+                    </span>
+                  )}
+                </p>
                 <p className="why">
                   <strong>Why this is similar:</strong> {match.explanation}
+                </p>
+                <p className="source-link">
+                  <a
+                    href={match.event.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View official Syracuse source for ${match.event.name} (opens in a new tab)`}
+                  >
+                    View source: {match.event.sourceName}
+                  </a>
                 </p>
               </article>
             ))}
@@ -443,6 +484,21 @@ function PlanningSessionResults({
             comparison can be done responsibly.
           </p>
         </div>
+      </section>
+
+      <section className="next-steps" aria-labelledby="next-steps-heading">
+        <h2 id="next-steps-heading">Next steps</h2>
+        <ul>
+          <li>Review the potential partners and events shown above.</li>
+          <li>
+            Reach out through official campus channels — CuseCollab doesn&apos;t
+            contact organizations for you.
+          </li>
+          <li>
+            Verify upcoming events directly with the organization before
+            making scheduling decisions; this data is sourced but not live.
+          </li>
+        </ul>
       </section>
     </>
   );

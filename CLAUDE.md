@@ -65,6 +65,14 @@ checking with the user first.
   See the file's top comment and `docs/02-prd.md` §13 item 10 for why
   (two real false-positive bugs found against the live dataset) and
   `docs/test-plan.md` for the before/after test coverage.
+- As of 2026-12-11 (Stage 3), FR-14 is implemented: `web/lib/date-utils.ts`
+  provides a small, deterministic timeframe parser (explicit-year formats
+  only, real-calendar validation) and timezone-safe date helpers (`Date`
+  objects are never compared/stored — everything is plain `YYYY-MM-DD`
+  string/integer arithmetic once a date is known). `findSimilarEvents`
+  computes each event's past/upcoming status fresh every call and uses
+  academic-year membership only as a sort tiebreaker after topic
+  relevance. See `docs/02-prd.md` §7.3 FR-14 and §13 item 11.
 
 Do not treat planned features or database fields as already implemented.
 
