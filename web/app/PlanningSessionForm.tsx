@@ -375,6 +375,12 @@ function PlanningSessionResults({
                     <span>Category</span>
                     <span>{match.organization.category}</span>
                   </p>
+                  {match.organization.organizationType === "Greek Chapter" && (
+                    <p>
+                      <span>Council</span>
+                      <span>{match.organization.affiliatedCouncil}</span>
+                    </p>
+                  )}
                   <p>
                     <span>Mission</span>
                     <span>{match.organization.mission}</span>

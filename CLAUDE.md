@@ -28,21 +28,61 @@ Run these commands from `web/`:
 - `npm run build` — Build the application
 - `npm run start` — Run the production build
 - `npm run lint` — Check code quality
-
-There is currently no configured test script or testing framework. Do not assume tests already exist or report that they passed.
+- `npm test` — Run the Jest test suite (added in D11; see `docs/test-plan.md`
+  for what each test actually checks)
 
 Before writing Next.js-specific code, consult `web/node_modules/next/dist/docs/` because the project uses Next.js 16.
 
 Preserve existing Next.js configuration, including `cacheComponents` and `partialPrefetching`, unless changes are specifically required.
 
+**Known quirk on a genuinely fresh `git clone` (found during D12):** the
+first one or two runs of `npm run dev`, and the first run of
+`npm run build`, can fail with a Next.js "known security vulnerability"
+notice tied to the currently-pinned `next` version, even though the app
+itself is fine — it's Next's own one-time security gate, not a real
+failure. Retrying the same command gets past it. Don't treat this as a
+broken app; don't silently "fix" it by upgrading Next either, without
+checking with the user first.
+
 ## Current Implementation Status
 
 - The Next.js application has been initialized.
-- Supabase is the selected database but has not been connected yet.
+- Supabase is the selected database but has not been connected yet (see
+  `docs/decisions/002-no-external-database-before-demo.md` for why this is
+  a deliberate decision, not just not-done-yet).
 - No Supabase client, environment variables, or database schema have been implemented.
 - The organization and event database tables are planned but their exact fields are not finalized.
+- As of 2026-12-10, `web/lib/dataset/organizations.ts` and `events.ts`
+  contain real, sourced data (16 Syracuse RSOs, 4 dated events, each with
+  a `sourceUrl`/`sourceName`/`verifiedDate`) — a small, honestly-labeled
+  real subset, not a comprehensive directory and not a real database.
 
 Do not treat planned features or database fields as already implemented.
+
+## Researching real Syracuse data (read this before trying again)
+
+- **'Cuse Activities (syracuse.campuslabs.com/engage) requires an SU
+  NetID login to browse at all.** A direct, unauthenticated fetch returns
+  essentially no content. It is Syracuse's authoritative, comprehensive
+  RSO directory, but it is not a public source — do not scrape it, log
+  into it on the user's behalf, or guess at what it might contain.
+- **What *does* work as a public source:** individual SU News articles
+  (news.syr.edu) profiling named organizations, and individual
+  events.syracuse.edu event pages, which give real names, dates,
+  locations, and organizer links (e.g. a direct cuseactivities.syr.edu
+  link confirming a named org is real) without requiring login.
+  experience.syracuse.edu/the-peel (the weekly "What's Happening This
+  Week" roundup) is a live, current page useful for finding genuinely
+  upcoming, not just past, named events.
+- **What doesn't work:** the generic events.syracuse.edu calendar list
+  pages for a whole department/category (e.g. "recognized student
+  organizations calendar") are often empty or JS-rendered client-side —
+  a plain fetch won't see events loaded that way. Individual event pages
+  (one per event) do work.
+- When sourcing real data, record `sourceUrl`, `sourceName`, and
+  `verifiedDate` on every record, and leave a fact out entirely rather
+  than guess it (e.g., an ambiguous year in a source) — see how
+  `organizations.ts`/`events.ts` do this.
 
 ## Recommendation System
 
@@ -84,6 +124,10 @@ Do not add:
 CuseCollab complements Cuse Activities rather than replacing it.
 
 Do not introduce features outside the agreed scope without checking first.
+
+- Do not add user accounts, login, or authentication features.
+- Do not implement saved sessions or persistent user planning sessions.
+- Do not allow users to create or edit student organization records. Organization information should come from the existing dataset.
 
 ## Requirements and Design
 

@@ -1,10 +1,17 @@
-// SAMPLE dataset standing in for the real Syracuse dataset (see
-// organizations.ts for the full explanation). "Campus Closet Swap" and
-// "Green Week Repair Café" are the exact illustrative events from the
-// already-approved design prototype (docs/design/prototype/results.html),
-// not new inventions. The rest extend the same clearly-fictional style to
-// cover the other sample organizations' topic areas.
-
+// REAL, SOURCED events, added alongside the organizations.ts rewrite in
+// the same stage (see that file's header for the full explanation of why
+// these are real rather than invented). These specific four exist now,
+// instead of waiting for a later stage, because the only real events
+// found during research are hosted by organizations that only exist in
+// the new real organizations.ts — keeping the old fictional events would
+// have left them pointing at organization ids that no longer exist.
+//
+// This is a small, honestly-labeled set (not comprehensive), found via
+// public events.syracuse.edu event pages and the "The Peel" weekly
+// roundup — both public, no NetID login required. `date` is the real
+// event date from the source; whether it reads as past or upcoming is
+// computed at request time against the current date, not stored here, so
+// it never goes stale.
 export interface SampleEvent {
   id: string;
   name: string;
@@ -13,102 +20,69 @@ export interface SampleEvent {
   date?: string; // ISO date (YYYY-MM-DD), when known (FR-13: "when available")
   topicTags: string[];
   audienceTags: string[];
+  sourceUrl: string;
+  sourceName: string;
+  verifiedDate: string; // ISO date this record was last checked against sourceUrl
 }
 
 export const EVENTS: SampleEvent[] = [
   {
-    id: "campus-closet-swap",
-    name: "Campus Closet Swap",
-    hostOrganizationId: "residence-hall-association",
+    id: "psych-club-winter-holidays",
+    name: "Psychology Club Winter Holidays Event",
+    hostOrganizationId: "psychology-club",
     description:
-      "A free clothing exchange open to all students, held once per semester in a residence hall common space.",
-    date: "2025-10-01",
-    topicTags: ["clothing", "swap", "sustainability"],
-    audienceTags: ["all students"],
+      "A celebration to end the semester and get into the holiday spirit, with festive activities and treats before finals.",
+    date: "2026-12-01",
+    topicTags: ["psychology", "social", "wellness", "holidays"],
+    audienceTags: ["psychology students", "all students"],
+    sourceUrl: "https://events.syracuse.edu/event/winter-holidays-event",
+    sourceName: "Syracuse University Events Calendar",
+    verifiedDate: "2026-12-10",
   },
   {
-    id: "green-week-repair-cafe",
-    name: "Green Week Repair Café",
-    hostOrganizationId: "sustainability-office",
+    id: "psych-club-study-session",
+    name: "Psychology Club Study Session Event",
+    // NOTE: the source page doesn't label an "organizer" field for this
+    // entry — hostOrganizationId is inferred from the event's own name
+    // ("Psychology Club Study Session Event"), not independently confirmed
+    // by the source the way the other three events' organizers are. Low
+    // risk (the org name is literally in the title), but don't describe
+    // this one as "source-confirmed organizer" — only the name/date/time
+    // are directly confirmed.
+    hostOrganizationId: "psychology-club",
     description:
-      "Pairs a hands-on repair workshop with a sustainability message.",
-    date: "2025-04-15",
-    topicTags: ["sustainability", "repair", "environment"],
-    audienceTags: ["sustainability-minded students"],
+      "A study session for psychology students, part of the club's regular semester programming.",
+    date: "2026-12-08",
+    topicTags: ["psychology", "academic", "study groups"],
+    audienceTags: ["psychology students"],
+    sourceUrl: "https://experience.syracuse.edu/the-peel/whats-happening-this-week/",
+    sourceName: "Syracuse University \"The Peel\" weekly roundup",
+    verifiedDate: "2026-12-10",
   },
   {
-    id: "thrift-pop-up-sale",
-    name: "Thrift Pop-Up Sale",
-    hostOrganizationId: "campus-thrift-exchange",
-    description: "A one-day pop-up sale of donated secondhand clothing.",
-    date: "2025-11-12",
-    topicTags: ["clothing", "thrift", "fashion"],
-    audienceTags: ["budget-conscious students"],
-  },
-  {
-    id: "styling-panel-night",
-    name: "Styling Panel Night",
-    hostOrganizationId: "fashion-retail-studies",
+    id: "ifc-spring-meet-and-greet",
+    name: "IFC Spring Meet and Greet",
+    hostOrganizationId: "interfraternity-council",
     description:
-      "An industry panel on personal styling and retail careers.",
-    date: "2025-02-20",
-    topicTags: ["fashion", "career", "styling", "industry"],
-    audienceTags: ["fashion-interested students"],
+      "A recruitment event where students can meet Syracuse's fraternity chapters ahead of spring recruitment.",
+    date: "2027-01-20",
+    topicTags: ["greek life", "recruitment", "social", "community"],
+    audienceTags: ["all students", "students interested in Greek life"],
+    sourceUrl: "https://experience.syracuse.edu/the-peel/whats-happening-this-week/",
+    sourceName: "Syracuse University \"The Peel\" weekly roundup",
+    verifiedDate: "2026-12-10",
   },
   {
-    id: "mindful-mornings",
-    name: "Mindful Mornings",
-    hostOrganizationId: "wellness-mindfulness-collective",
-    description: "Weekly drop-in guided meditation sessions.",
-    date: "2025-09-10",
-    topicTags: ["wellness", "mindfulness", "self-care"],
-    audienceTags: ["all students"],
-  },
-  {
-    id: "stress-less-week",
-    name: "Stress-Less Week",
-    hostOrganizationId: "wellness-mindfulness-collective",
+    id: "sga-wellness-drop-in",
+    name: "SGA Wellness Drop-In",
+    hostOrganizationId: "student-government-association",
     description:
-      "A week of stress-relief programming during finals period.",
-    date: "2025-12-08",
-    topicTags: ["wellness", "mental health", "stress relief"],
+      "A recurring evening drop-in session offering wellness programming for students.",
+    date: "2026-12-11",
+    topicTags: ["wellness", "mental health", "student government"],
     audienceTags: ["all students"],
-  },
-  {
-    id: "global-food-festival",
-    name: "Global Food Festival",
-    hostOrganizationId: "global-cultures-society",
-    description:
-      "A campus-wide festival featuring food and performances from different cultures.",
-    date: "2025-10-24",
-    topicTags: ["culture", "food", "international"],
-    audienceTags: ["all students"],
-  },
-  {
-    id: "heritage-night",
-    name: "Heritage Night",
-    hostOrganizationId: "global-cultures-society",
-    description: "An evening of heritage showcases and storytelling.",
-    date: "2026-03-05",
-    topicTags: ["culture", "heritage", "diversity"],
-    audienceTags: ["all students"],
-  },
-  {
-    id: "tabletop-tournament",
-    name: "Tabletop Tournament",
-    hostOrganizationId: "board-games-tabletop-guild",
-    description: "An annual strategy board game tournament.",
-    date: "2025-11-01",
-    topicTags: ["games", "tabletop", "strategy"],
-    audienceTags: ["all students"],
-  },
-  {
-    id: "game-night-mixer",
-    name: "Game Night Mixer",
-    hostOrganizationId: "board-games-tabletop-guild",
-    description: "A casual weekly social game night.",
-    date: "2025-09-26",
-    topicTags: ["games", "social", "community"],
-    audienceTags: ["all students"],
+    sourceUrl: "https://experience.syracuse.edu/the-peel/whats-happening-this-week/",
+    sourceName: "Syracuse University \"The Peel\" weekly roundup",
+    verifiedDate: "2026-12-10",
   },
 ];

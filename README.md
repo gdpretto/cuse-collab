@@ -42,15 +42,27 @@ acceptance-criteria-level breakdown):**
   result.
 - Vague-input detection (FR-4b) and academic-year result prioritization by
   timeframe (FR-14) — both documented, intentional simplifications.
-- Supabase / a real database. Nothing is persisted; every planning session
-  is computed fresh from a small sample dataset and nothing is saved
-  afterward, which is also a PRD requirement (no saved sessions).
+- Supabase / a real database — a deliberate decision, not an oversight;
+  see `docs/decisions/002-no-external-database-before-demo.md`. Nothing is
+  persisted; every planning session is computed fresh from the dataset
+  files and nothing is saved afterward, which is also a PRD requirement
+  (no saved sessions).
 
-**Important:** `web/lib/dataset/organizations.ts` and `events.ts` are a
-small, clearly-labeled **sample dataset** standing in for the real,
-validated Syracuse dataset described in `docs/02-prd.md` (§13) — that
-real dataset has not been sourced yet. These are not real, currently
-operating student organizations or real documented campus events.
+**Important — dataset (updated 2026-12-10):** `web/lib/dataset/organizations.ts`
+and `events.ts` now contain **20 real, named Syracuse organizations and 4
+real, dated events**, spanning technology, community service, professional
+development, recreation, leadership, campus governance, and Greek life —
+including IFC and Panhellenic (governance councils) and individual
+chapters from NPHC, NALFO, and MGC, each with its own distinct, real
+mission (not treated as interchangeable just because they're Greek-letter
+organizations).
+Every record carries a `sourceUrl`/`sourceName`/`verifiedDate` citation to
+a public Syracuse University source (SU News, experience.syracuse.edu,
+events.syracuse.edu). This is **not comprehensive** — 'Cuse Activities,
+Syracuse's authoritative RSO directory, requires an SU NetID login and is
+not public, so it was not scraped or guessed from; see
+`docs/02-prd.md` §13 (items 1 and 9) for the full finding. Where
+information couldn't be verified, it was left out rather than guessed.
 
 There is also a separate `/event-plans` feature (create/view/edit/delete
 "event plans") — that's an IST300 D08 CRUD-assignment exercise, explicitly

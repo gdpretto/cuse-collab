@@ -35,6 +35,10 @@ Run with `npm test` from `web/`.
 | Never claims an organization has agreed to collaborate | `findCollaborators` — "never implies a recommended organization has agreed to collaborate" |
 | No fabricated results when nothing matches | `findCollaborators` — "returns a clear no-match message instead of fabricating a result"; `route.test.ts` — "returns explicit no-match messages" |
 
+**Known limitation, found and documented honestly rather than hidden (2026-12-10):** a Greek-life recruitment test idea surfaced Psychology Club alongside the genuinely relevant IFC/Panhellenic, because the query text's single word "social" matched Psychology Club's generic "social" tag. The matcher currently has no minimum-relevance bar beyond "at least one tag overlaps," so a single generic shared word can produce a weak, arguably irrelevant match alongside strong ones. This is the concrete, real example motivating the next planned improvement (broader, weighted matching across description/goal/audience/mission, not just raw tag-overlap count) — not yet implemented as of this entry.
+
+**A more severe version of the same limitation, found while expanding the dataset:** a "community service and cultural awareness fundraiser" idea, with an audience field that literally said "All students interested in service and culture," matched **19 of the 20 organizations in the dataset** — almost everything. Nearly every organization carries `"all students"` as an audience tag, and the query's own audience text contained that exact phrase, so it satisfied the "at least one tag overlaps" bar for almost every record regardless of actual topical relevance. This is strong, concrete evidence that generic audience-tag matches need to count for much less than a specific topic-tag match — not treated as equally valid evidence — in the next stage's redesign.
+
 ## US-03 — Find Similar Events (Must, simplified)
 
 | Acceptance criterion | Covered by |
@@ -90,12 +94,20 @@ page and live `curl` requests instead.
   per the PRD; not required for MVP launch (§7.7, FR-27). US-07 is
   substantially satisfied anyway since collaborator results already show
   name, mission, and category.
-- **Dataset:** `web/lib/dataset/organizations.ts` and `events.ts` are a
-  small, clearly-labeled **sample dataset**, not the real, validated
-  Syracuse dataset the PRD describes as not yet sourced (§13, item 1).
-  Matching logic is written against this sample data; it is not a claim
-  that these are real, currently-operating organizations or real campus
-  events.
+- **Dataset (updated 2026-12-10):** `web/lib/dataset/organizations.ts` and
+  `events.ts` now contain 20 real, named Syracuse organizations (including
+  Greek life councils/chapters across IFC, Panhellenic, NPHC, NALFO, and
+  MGC) and 4 real, dated
+  events, each with a `sourceUrl`/`sourceName`/`verifiedDate` citation to
+  a public SU News or events.syracuse.edu page. This is **not**
+  comprehensive — 'Cuse Activities requires an SU NetID login and was not
+  scraped (§13, item 1). Test fixtures were rewritten to use these real
+  org/event names (e.g. "United AI," "Psychology Club," "Interfraternity
+  Council (IFC)") in place of the earlier fictional ones; see
+  `web/lib/__tests__/recommendation-engine.test.ts` for the three
+  different example event ideas used to confirm the engine returns
+  different, relevant results rather than the same organizations
+  regardless of input.
 
 ## Unrelated test suites in this repo
 
