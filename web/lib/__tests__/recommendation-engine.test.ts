@@ -1,5 +1,6 @@
 import {
   buildTagDocumentFrequency,
+  dedupeSynonymTagsForDisplay,
   findCollaborators,
   findSimilarEvents,
   tagWeight,
@@ -225,6 +226,24 @@ describe("findCollaborators (US-02): weighted relevance scoring", () => {
     // only matches because of the explicit, documented ai <-> artificial
     // intelligence synonym group, not because the engine infers meaning.
     expect(unitedAi!.matchedTags).toContain("artificial intelligence");
+  });
+
+  it("regression: a synonym pair matching together never reads as two separate interests in the explanation", () => {
+    // Both "artificial intelligence" and "ai" are in United AI's own
+    // topicTags and both appear in this query, so matchedTopicTags
+    // legitimately contains both — but the student-facing explanation
+    // should name the shared interest once, not twice, since they're the
+    // same documented synonym group.
+    const result = findCollaborators(aiHackathonInput);
+    const unitedAi = result.matches.find((m) => m.organization.name === "United AI");
+    expect(unitedAi).toBeDefined();
+    expect(unitedAi!.matchedTags).toEqual(
+      expect.arrayContaining(["artificial intelligence", "ai"])
+    );
+    expect(unitedAi!.explanation).toContain(
+      "Your event shares a focus on artificial intelligence, technology"
+    );
+    expect(unitedAi!.explanation).not.toMatch(/artificial intelligence,\s*ai\b/);
   });
 
   it("the different ideas do not all return the same set of organizations", () => {
@@ -495,5 +514,33 @@ describe("tag weighting is recomputed from the dataset, not hardcoded (dataset g
     const df = buildTagDocumentFrequency(orgs, "topicTags");
     expect(tagWeight("community", df)).toBeCloseTo(1 / 10);
     expect(tagWeight("beekeeping", df)).toBe(1);
+  });
+});
+
+describe("dedupeSynonymTagsForDisplay: collapses synonym-equivalent tags for explanations only", () => {
+  it("collapses a synonym pair to its first-occurring member", () => {
+    expect(
+      dedupeSynonymTagsForDisplay(["artificial intelligence", "ai", "technology"])
+    ).toEqual(["artificial intelligence", "technology"]);
+  });
+
+  it("keeps a single synonym-group match unchanged (no relabeling)", () => {
+    expect(dedupeSynonymTagsForDisplay(["ai", "technology"])).toEqual([
+      "ai",
+      "technology",
+    ]);
+  });
+
+  it("leaves tags with no synonym group completely unaffected", () => {
+    expect(dedupeSynonymTagsForDisplay(["wellness", "psychology"])).toEqual([
+      "wellness",
+      "psychology",
+    ]);
+  });
+
+  it("is case-insensitive when detecting a synonym-group collision", () => {
+    expect(dedupeSynonymTagsForDisplay(["AI", "Artificial Intelligence"])).toEqual([
+      "AI",
+    ]);
   });
 });

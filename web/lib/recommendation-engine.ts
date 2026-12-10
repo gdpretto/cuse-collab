@@ -146,6 +146,27 @@ function synonymsFor(tag: string): string[] {
   return group ?? [lower];
 }
 
+// Display-only: when two matched tags are the same synonym group (e.g.
+// "artificial intelligence" and "ai"), an explanation naming both reads as
+// three separate interests when there are really two — this collapses
+// each synonym group down to its first-occurring member. Scoring is
+// untouched: this only runs when building the explanation text, never
+// when computing topicScore/totalScore or the matchedTags/
+// matchedTopicTags fields callers actually receive.
+export function dedupeSynonymTagsForDisplay(tags: string[]): string[] {
+  const seenGroupKeys = new Set<string>();
+  const deduped: string[] = [];
+  for (const tag of tags) {
+    const groupKey = synonymsFor(tag).slice().sort().join("|");
+    if (seenGroupKeys.has(groupKey)) {
+      continue;
+    }
+    seenGroupKeys.add(groupKey);
+    deduped.push(tag);
+  }
+  return deduped;
+}
+
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -313,7 +334,7 @@ export function findCollaborators(
     // (topics only — audience overlap like "all students" isn't cited
     // as a reason, even though it may have affected ranking), not a raw
     // score.
-    explanation: `${candidate.organization.name} may be a good collaborator: ${candidate.organization.mission} Your event shares a focus on ${candidate.matchedTopicTags.join(", ")}.`,
+    explanation: `${candidate.organization.name} may be a good collaborator: ${candidate.organization.mission} Your event shares a focus on ${dedupeSynonymTagsForDisplay(candidate.matchedTopicTags).join(", ")}.`,
   }));
 
   return { matches };
@@ -427,7 +448,7 @@ export function findSimilarEvents(
       (org) => org.id === candidate.event.hostOrganizationId
     ),
     matchedTags: [...candidate.matchedTopicTags, ...candidate.matchedAudienceTags],
-    explanation: `"${candidate.event.name}" is similar: ${candidate.event.description} It shares a focus on ${candidate.matchedTopicTags.join(", ")} with your event idea.`,
+    explanation: `"${candidate.event.name}" is similar: ${candidate.event.description} It shares a focus on ${dedupeSynonymTagsForDisplay(candidate.matchedTopicTags).join(", ")} with your event idea.`,
     status: getEventTimingStatus(candidate.event.date, today),
     isSameDayAsReferenceDate:
       timeframeParse.status === "parsed" &&

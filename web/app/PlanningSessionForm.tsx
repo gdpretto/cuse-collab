@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ORGANIZATIONS } from "@/lib/dataset/organizations";
+import { ORGANIZATIONS, SampleOrganization } from "@/lib/dataset/organizations";
 import { EventTimingStatus, formatIsoDateLong } from "@/lib/date-utils";
 import {
   CollaboratorResult,
@@ -10,6 +10,54 @@ import {
   ProgrammingGapThemeCount,
   SimilarEventResult,
 } from "@/lib/recommendation-engine";
+
+// Fixed, sensible display order for the real organizationType values in
+// the dataset — not alphabetical, so governing councils and their
+// chapters read in a natural order. "Other" below is a defensive
+// fallback only: every organization in the dataset today has one of
+// these three types (it's a required field, not optional), but grouping
+// fails safe instead of silently dropping an organization if that ever
+// changes.
+const ORG_GROUP_ORDER: SampleOrganization["organizationType"][] = [
+  "RSO",
+  "Greek Governing Council",
+  "Greek Chapter",
+];
+const ORG_GROUP_LABELS: Record<SampleOrganization["organizationType"], string> = {
+  RSO: "RSOs",
+  "Greek Governing Council": "Greek Governing Councils",
+  "Greek Chapter": "Greek Chapters",
+};
+
+interface OrganizationGroup {
+  key: string;
+  label: string;
+  organizations: SampleOrganization[];
+}
+
+// Computed once from the static dataset, not per render. Exported so the
+// grouping logic itself (order, labels, no organization lost or
+// miscategorized) can be tested directly — see
+// app/__tests__/PlanningSessionForm.grouping.test.ts. This project's Jest
+// config deliberately runs in a plain "node" environment with no React
+// rendering/jsdom (see jest.config.mjs), so UI interaction itself
+// (typing, clicking, tab order) is verified manually/via the live dev
+// server instead of an automated component test.
+export const ORGANIZATION_GROUPS: OrganizationGroup[] = (() => {
+  const known = new Set<string>(ORG_GROUP_ORDER);
+  const groups: OrganizationGroup[] = ORG_GROUP_ORDER.map((type) => ({
+    key: type,
+    label: ORG_GROUP_LABELS[type],
+    organizations: ORGANIZATIONS.filter((org) => org.organizationType === type),
+  })).filter((group) => group.organizations.length > 0);
+  const unclassified = ORGANIZATIONS.filter(
+    (org) => !known.has(org.organizationType)
+  );
+  if (unclassified.length > 0) {
+    groups.push({ key: "other", label: "Other", organizations: unclassified });
+  }
+  return groups;
+})();
 
 interface SessionResult {
   collaborators: CollaboratorResult;
@@ -39,6 +87,7 @@ const STATUS_LABELS: Record<EventTimingStatus, string> = {
 
 export function PlanningSessionForm() {
   const [selectedOrgIds, setSelectedOrgIds] = useState<string[]>([]);
+  const [orgSearch, setOrgSearch] = useState("");
   const [orgNotListed, setOrgNotListed] = useState(false);
   const [unlistedOrgName, setUnlistedOrgName] = useState("");
   const [eventDescription, setEventDescription] = useState("");
@@ -138,18 +187,72 @@ export function PlanningSessionForm() {
         <div className="field">
           <fieldset>
             <legend>Which organization(s) are planning this event?</legend>
-            {ORGANIZATIONS.map((org) => (
-              <div key={org.id}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={selectedOrgIds.includes(org.id)}
-                    onChange={() => toggleOrg(org.id)}
-                  />{" "}
-                  {org.name}
-                </label>
-              </div>
-            ))}
+
+            <div className="org-search">
+              <label htmlFor="org-search">Search organizations</label>
+              <input
+                id="org-search"
+                type="text"
+                value={orgSearch}
+                onChange={(e) => setOrgSearch(e.target.value)}
+                placeholder="e.g. &quot;Psychology&quot; or &quot;Council&quot;"
+              />
+            </div>
+
+            {selectedOrgIds.length > 0 && (
+              <p className="org-selected-summary" aria-live="polite">
+                Selected:{" "}
+                {ORGANIZATIONS.filter((org) => selectedOrgIds.includes(org.id))
+                  .map((org) => org.name)
+                  .join(", ")}
+              </p>
+            )}
+
+            {(() => {
+              const query = orgSearch.trim().toLowerCase();
+              const visibleGroups = ORGANIZATION_GROUPS.map((group) => ({
+                ...group,
+                organizations: group.organizations.filter((org) =>
+                  query ? org.name.toLowerCase().includes(query) : true
+                ),
+              })).filter((group) => group.organizations.length > 0);
+
+              if (visibleGroups.length === 0) {
+                return (
+                  <p className="hint">
+                    No organizations match &quot;{orgSearch}&quot;. You can
+                    still use &quot;My organization isn&apos;t listed
+                    here&quot; below.
+                  </p>
+                );
+              }
+
+              return visibleGroups.map((group) => (
+                <div
+                  className="org-group"
+                  role="group"
+                  aria-labelledby={`org-group-${group.key}-heading`}
+                  key={group.key}
+                >
+                  <p className="org-group-heading" id={`org-group-${group.key}-heading`}>
+                    {group.label}
+                  </p>
+                  {group.organizations.map((org) => (
+                    <div key={org.id}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={selectedOrgIds.includes(org.id)}
+                          onChange={() => toggleOrg(org.id)}
+                        />{" "}
+                        {org.name}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              ));
+            })()}
+
             <div>
               <label>
                 <input
