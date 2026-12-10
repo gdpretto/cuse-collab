@@ -8,6 +8,7 @@ that it's planned.
 Test files:
 - `web/lib/__tests__/recommendation-engine.test.ts`
 - `web/lib/__tests__/recommendation-engine.timeframe.test.ts`
+- `web/lib/__tests__/recommendation-engine.gap.test.ts`
 - `web/lib/__tests__/date-utils.test.ts`
 - `web/app/api/planning-sessions/__tests__/route.test.ts`
 
@@ -101,13 +102,28 @@ inspection; see the Stage 3 commit message for the exact scenarios
 checked. No real browser-automation tool was available this session, so
 manual browser click-through was handed to the user instead of done here.
 
+## US-04 — Identify Programming Gaps (Stage 4, 2026-12-11)
+
+Resolved — see `docs/02-prd.md` FR-16/FR-20/FR-21 amendments for the exact
+method (relative frequency by an explicit, curated eligible-themes
+allowlist; two named, documented thresholds; a dataset-wide, not
+query-scoped, snapshot). Covered by
+`web/lib/__tests__/recommendation-engine.gap.test.ts`:
+
+| Acceptance criterion | Covered by |
+|---|---|
+| Uses available event data to identify potentially underrepresented programming, phrased as a data-scoped observation | "names the least-frequent qualifying theme, phrased as a data-scoped observation" |
+| Generic format/audience tags (e.g. "social", "community", "all students") never count as a programming theme just because they're common | "never counts a generic format/audience tag like 'social' as a theme, even if it's everywhere" |
+| Does not claim an event idea is unique, that no one has done it, or that the dataset is exhaustive | same test — asserts the explanation never contains "unique"/"no one" and always states the dataset-scope caveat |
+| Distinguishes insufficient data (too few qualifying themes) from no clear difference (enough qualifying themes, but tied) as separate, non-equivalent outcomes | "reports insufficient-data when only one theme ever qualifies"; "reports insufficient-data when two themes exist but neither meets the per-theme minimum"; "reports no-clear-difference (not insufficient-data) when enough themes qualify but are tied" |
+| Ties among the least-frequent qualifying themes are broken deterministically, never by an arbitrary single pick | "breaks ties among the least-frequent qualifying themes deterministically, by reporting all of them alphabetically" |
+| Events with more than one theme are credited toward every eligible tag they carry, without inflating the total event count | "counts total events analyzed as event count, not tag occurrences, and credits one event toward every eligible tag it carries" |
+| The per-theme/qualifying-theme minimums are explicit, documented constants, and adding/removing events changes the result predictably | "a theme with exactly MIN_EVENTS_PER_GAP_THEME events qualifies; one fewer does not"; "moves from insufficient-data to no-clear-difference to observation as events are added"; "removing events can turn an observation back into no-clear-difference or insufficient-data" |
+| Behavior against the real, current dataset is checked directly (not just synthetic data) | "reflects today's real 4-event dataset honestly (currently tied, not a fabricated gap)" — currently `no-clear-difference`, since `psychology` and `wellness` are each real, sourced events' topic tags appearing on exactly 2 of the 4 real events |
+| The API response and UI include this section (not scoped to a specific session's input) | `route.test.ts` — "includes a dataset-wide programming-gap snapshot alongside collaborators/events (US-04)"; UI section verified via live `curl` against the dev server and compiled-bundle inspection (see below) |
+
 ## Explicitly not covered this milestone
 
-- **US-04 (Programming Gaps):** not implemented. The UI shows an honest
-  "Not implemented yet" message instead of a result, rather than faking an
-  "insufficient data" conclusion for an analysis that never ran. The PRD
-  itself (§13, item 3) leaves the comparison method and data-sufficiency
-  threshold as an unresolved CP-M3 decision.
 - **FR-4b (vague-input detection):** not implemented. The PRD marks the
   detection technique itself as an undecided CP-M3 decision (§13, item 4).
 - **US-07 (org background info) / US-08 (filtering):** Should/Could Have

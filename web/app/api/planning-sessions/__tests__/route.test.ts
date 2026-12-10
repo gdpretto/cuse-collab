@@ -29,6 +29,19 @@ describe("POST /api/planning-sessions", () => {
     expect(names).toContain("United AI");
   });
 
+  it("includes a dataset-wide programming-gap snapshot alongside collaborators/events (US-04)", async () => {
+    const response = await POST(postRequest(validInput));
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.programmingGap).toBeDefined();
+    expect([
+      "insufficient-data",
+      "no-clear-difference",
+      "observation",
+    ]).toContain(body.programmingGap.status);
+    expect(typeof body.programmingGap.totalEventsAnalyzed).toBe("number");
+  });
+
   it("submits without any credentials (US-01: submit without an account)", async () => {
     const response = await POST(postRequest(validInput));
     expect(response.status).toBe(200);

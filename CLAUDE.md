@@ -73,6 +73,20 @@ checking with the user first.
   computes each event's past/upcoming status fresh every call and uses
   academic-year membership only as a sort tiebreaker after topic
   relevance. See `docs/02-prd.md` §7.3 FR-14 and §13 item 11.
+- As of 2026-12-11 (Stage 4), US-04/FR-16/FR-20/FR-21 (Programming Gaps)
+  are implemented via `findProgrammingGaps` in
+  `web/lib/recommendation-engine.ts`: a **dataset-wide** (not
+  query-scoped) comparison of event topic tags against a manually curated
+  eligible-themes allowlist (`GAP_ANALYSIS_ELIGIBLE_THEMES` — excludes
+  generic format/audience tags like "social"/"community" so they can't
+  count as a "theme" just because they're common), gated by two named,
+  documented, conservative thresholds (`MIN_EVENTS_PER_GAP_THEME`,
+  `MIN_QUALIFYING_GAP_THEMES`). Insufficient-data (too few qualifying
+  themes) and no-clear-difference (enough qualifying themes, but tied) are
+  distinct, separately tested outcomes — never collapsed into one message.
+  Displayed in the UI as "Programming coverage". See `docs/02-prd.md` §7.4
+  FR-16/FR-21 amendments and §13 item 3, and
+  `web/lib/__tests__/recommendation-engine.gap.test.ts`.
 
 Do not treat planned features or database fields as already implemented.
 

@@ -439,3 +439,172 @@ export function findSimilarEvents(
 
   return { matches, timeframeNotice };
 }
+
+// --- Programming Gaps (Stage 4, 2026-12-11) --------------------------------
+//
+// FR-16/FR-20/FR-21 deliberately leave the comparison method and the
+// "enough data" threshold as open implementation decisions. This is a
+// dataset-wide snapshot of which event *themes* are documented more or less
+// often — NOT scoped to the student's own event idea, unlike the
+// collaborator/similar-event sections above. That's an intentional product
+// decision (see docs/02-prd.md §7.4 amendment): this section answers "what
+// does CuseCollab's own data show across all documented events", not "how
+// does my idea compare". It uses a deliberately conservative, documented
+// method suited to a small, exploratory dataset — never framed as a
+// statistically validated measure of real Syracuse-wide programming.
+
+// Topic tags that represent a specific programming theme/subject area, as
+// opposed to a generic format, tone, or audience descriptor that happens to
+// appear across many unrelated events (e.g. "social", "community") and
+// would overstate how often any specific *kind* of programming actually
+// occurs. A deliberately curated allowlist, not an automatic rule — to add
+// a new theme, add its exact topicTags string here, and only once you've
+// confirmed it names a specific subject/activity area rather than a
+// generic descriptor. A tag left off this list is excluded from gap
+// analysis by default (conservative: unreviewed tags don't count), but
+// still participates normally in collaborator/event matching above — this
+// list affects programming-gap analysis only.
+export const GAP_ANALYSIS_ELIGIBLE_THEMES = [
+  "psychology",
+  "wellness",
+  "mental health",
+  "holidays",
+  "academic",
+  "study groups",
+  "greek life",
+  "recruitment",
+  "student government",
+];
+
+// A theme needs at least this many documented events behind it to count as
+// a real category worth comparing, not a single data point. Conservative
+// and documented, like MIN_RELEVANCE_SCORE above — intentionally not tuned
+// to make today's tiny dataset produce a dramatic result.
+export const MIN_EVENTS_PER_GAP_THEME = 2;
+
+// Need at least this many qualifying themes (see above) to make any
+// comparison at all; below this, there's nothing to compare against.
+export const MIN_QUALIFYING_GAP_THEMES = 2;
+
+export interface ProgrammingGapThemeCount {
+  theme: string;
+  eventCount: number;
+}
+
+export type ProgrammingGapResult =
+  | {
+      status: "insufficient-data";
+      totalEventsAnalyzed: number;
+      themesConsidered: ProgrammingGapThemeCount[];
+      explanation: string;
+    }
+  | {
+      status: "no-clear-difference";
+      totalEventsAnalyzed: number;
+      themesConsidered: ProgrammingGapThemeCount[];
+      qualifyingThemes: ProgrammingGapThemeCount[];
+      explanation: string;
+    }
+  | {
+      status: "observation";
+      totalEventsAnalyzed: number;
+      themesConsidered: ProgrammingGapThemeCount[];
+      qualifyingThemes: ProgrammingGapThemeCount[];
+      // Every theme tied at the minimum qualifying count — see the
+      // deterministic-tie-handling note below for why this is never
+      // narrowed to a single theme.
+      leastFrequentThemes: ProgrammingGapThemeCount[];
+      mostFrequentCount: number;
+      explanation: string;
+    };
+
+const OVERLAP_CAVEAT =
+  "Events can have more than one theme, so these counts aren't mutually exclusive.";
+
+function gapScopeCaveat(totalEventsAnalyzed: number): string {
+  return `This reflects only the ${totalEventsAnalyzed} event(s) documented in CuseCollab's dataset, not a complete record of Syracuse programming.`;
+}
+
+// Dataset-wide snapshot, not scoped to any particular planning session's
+// event idea — see the file-level comment above. Accepts an optional
+// events override so tests can exercise insufficient-data/tied/clear-gap
+// scenarios without needing to edit the real dataset.
+export function findProgrammingGaps(
+  eventsOverride: SampleEvent[] = EVENTS
+): ProgrammingGapResult {
+  const totalEventsAnalyzed = eventsOverride.length;
+
+  const counts = new Map<string, number>();
+  for (const event of eventsOverride) {
+    for (const tag of event.topicTags) {
+      const lower = tag.toLowerCase();
+      if (!GAP_ANALYSIS_ELIGIBLE_THEMES.includes(lower)) {
+        continue;
+      }
+      counts.set(lower, (counts.get(lower) ?? 0) + 1);
+    }
+  }
+
+  // Sorted alphabetically for deterministic, stable output order —
+  // independent of dataset insertion order.
+  const themesConsidered: ProgrammingGapThemeCount[] = Array.from(
+    counts.entries()
+  )
+    .map(([theme, eventCount]) => ({ theme, eventCount }))
+    .sort((a, b) => a.theme.localeCompare(b.theme));
+
+  const qualifyingThemes = themesConsidered.filter(
+    (t) => t.eventCount >= MIN_EVENTS_PER_GAP_THEME
+  );
+
+  if (qualifyingThemes.length < MIN_QUALIFYING_GAP_THEMES) {
+    return {
+      status: "insufficient-data",
+      totalEventsAnalyzed,
+      themesConsidered,
+      explanation: `CuseCollab's dataset currently has ${totalEventsAnalyzed} documented event(s). Comparing programming themes needs at least ${MIN_QUALIFYING_GAP_THEMES} themes with at least ${MIN_EVENTS_PER_GAP_THEME} events each, and there isn't enough data for that yet. ${OVERLAP_CAVEAT} ${gapScopeCaveat(totalEventsAnalyzed)} This is a conservative threshold chosen for this small, exploratory dataset — not a statistically validated measure of campus-wide programming.`,
+    };
+  }
+
+  const qualifyingCounts = qualifyingThemes.map((t) => t.eventCount);
+  const minCount = Math.min(...qualifyingCounts);
+  const maxCount = Math.max(...qualifyingCounts);
+  const qualifyingSummary = qualifyingThemes
+    .map((t) => `${t.theme} (${t.eventCount})`)
+    .join(", ");
+
+  if (minCount === maxCount) {
+    return {
+      status: "no-clear-difference",
+      totalEventsAnalyzed,
+      themesConsidered,
+      qualifyingThemes,
+      explanation: `Among the themes with enough data to compare — ${qualifyingSummary} — none appears clearly less common than the others right now; they're tied at ${minCount} event(s) each. ${OVERLAP_CAVEAT} ${gapScopeCaveat(totalEventsAnalyzed)}`,
+    };
+  }
+
+  // Deterministic tie handling: report every theme tied at the minimum
+  // qualifying count (never arbitrarily pick just one of them), already in
+  // alphabetical order via themesConsidered's sort above.
+  const leastFrequentThemes = qualifyingThemes.filter(
+    (t) => t.eventCount === minCount
+  );
+  const mostFrequentThemes = qualifyingThemes.filter(
+    (t) => t.eventCount === maxCount
+  );
+  const leastNames = leastFrequentThemes.map((t) => t.theme).join(", ");
+  const mostNames = mostFrequentThemes.map((t) => t.theme).join(", ");
+
+  return {
+    status: "observation",
+    totalEventsAnalyzed,
+    themesConsidered,
+    qualifyingThemes,
+    leastFrequentThemes,
+    mostFrequentCount: maxCount,
+    // Phrasing per FR-20/FR-17/FR-18/FR-19: a data-scoped observation
+    // ("in CuseCollab's documented events"), never a definitive claim
+    // about Syracuse-wide programming or uniqueness.
+    explanation: `${leastNames} ${leastFrequentThemes.length === 1 ? "appears" : "appear"} less frequently in CuseCollab's documented events (${minCount} event(s)) than ${mostNames} (${maxCount} event(s)). ${OVERLAP_CAVEAT} ${gapScopeCaveat(totalEventsAnalyzed)}`,
+  };
+}

@@ -6,12 +6,15 @@ import { EventTimingStatus, formatIsoDateLong } from "@/lib/date-utils";
 import {
   CollaboratorResult,
   PlanningSessionValidationErrors,
+  ProgrammingGapResult,
+  ProgrammingGapThemeCount,
   SimilarEventResult,
 } from "@/lib/recommendation-engine";
 
 interface SessionResult {
   collaborators: CollaboratorResult;
   similarEvents: SimilarEventResult;
+  programmingGap: ProgrammingGapResult;
 }
 
 interface SessionSummary {
@@ -470,21 +473,7 @@ function PlanningSessionResults({
         )}
       </section>
 
-      <section className="rec-section gap" aria-labelledby="gap-heading">
-        <span className="section-tab" id="gap-heading">
-          Programming gap
-        </span>
-        <hr className="section-rule" />
-        <div className="empty-panel">
-          <h3>Not implemented yet</h3>
-          <p>
-            We don&apos;t yet have a reliable way to say whether a type of
-            programming is underrepresented in the available data. Rather
-            than guess, we&apos;re leaving this section out until that
-            comparison can be done responsibly.
-          </p>
-        </div>
-      </section>
+      <ProgrammingGapSection gap={result.programmingGap} />
 
       <section className="next-steps" aria-labelledby="next-steps-heading">
         <h2 id="next-steps-heading">Next steps</h2>
@@ -501,5 +490,70 @@ function PlanningSessionResults({
         </ul>
       </section>
     </>
+  );
+}
+
+const GAP_STATUS_HEADINGS: Record<ProgrammingGapResult["status"], string> = {
+  "insufficient-data": "Not enough data yet",
+  "no-clear-difference": "No clear difference yet",
+  observation: "A theme appears less often",
+};
+
+function ProgrammingGapSection({ gap }: { gap: ProgrammingGapResult }) {
+  return (
+    <section className="rec-section gap" aria-labelledby="gap-heading">
+      <span className="section-tab" id="gap-heading">
+        Programming coverage
+      </span>
+      <hr className="section-rule" />
+      <p className="section-intro">
+        A dataset-wide snapshot of which event themes CuseCollab has
+        documented so far — not personalized to the event idea above.
+      </p>
+      <p className="gap-scope">
+        Based on <strong>{gap.totalEventsAnalyzed} documented event
+        {gap.totalEventsAnalyzed === 1 ? "" : "s"}</strong> in CuseCollab&apos;s
+        dataset — not a complete record of Syracuse programming.
+      </p>
+      <div className={gap.status === "insufficient-data" ? "empty-panel" : "gap-panel"}>
+        <h3>{GAP_STATUS_HEADINGS[gap.status]}</h3>
+        <p>{gap.explanation}</p>
+        {gap.themesConsidered.length > 0 && (
+          <GapThemeBreakdown
+            themes={gap.themesConsidered}
+            qualifyingThemes={
+              gap.status === "insufficient-data" ? undefined : gap.qualifyingThemes
+            }
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+function GapThemeBreakdown({
+  themes,
+  qualifyingThemes,
+}: {
+  themes: ProgrammingGapThemeCount[];
+  qualifyingThemes?: ProgrammingGapThemeCount[];
+}) {
+  const qualifyingThemeNames = new Set(
+    (qualifyingThemes ?? []).map((t) => t.theme)
+  );
+  return (
+    <dl className="gap-breakdown">
+      {themes.map((t) => (
+        <div key={t.theme}>
+          <dt>{t.theme}</dt>
+          <dd>
+            {t.eventCount} event{t.eventCount === 1 ? "" : "s"}
+            {qualifyingThemes && !qualifyingThemeNames.has(t.theme)
+              ? " (not enough data to compare)"
+              : ""}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

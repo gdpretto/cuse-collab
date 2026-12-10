@@ -35,6 +35,15 @@ from a defined dataset, never invented.
   tiebreaker — topic relevance always comes first.
 - Honest "no match found" messages instead of fabricated results when
   nothing in the dataset is relevant.
+- A deterministic **"Programming coverage" snapshot** (US-04): a
+  dataset-wide (not query-scoped) comparison of how often each documented
+  event theme appears, using an explicit, curated list of themes (generic
+  tags like "social"/"community" are deliberately excluded so they can't
+  count as a "theme" just by being common) and a conservative, documented
+  minimum-data threshold. Insufficient data and "no clear difference found
+  yet" are shown as distinct, honest outcomes — today's real 4-event
+  dataset currently shows "no clear difference" (psychology and wellness
+  are tied at 2 events each), never a fabricated gap claim.
 - A summary of the submitted event idea at the top of the results, with a
   one-click "Copy summary" button (plain `navigator.clipboard`, no new
   dependency).
@@ -43,12 +52,9 @@ from a defined dataset, never invented.
 
 **Not implemented this milestone (see `docs/test-plan.md` for the full,
 acceptance-criteria-level breakdown):**
-- Programming-gap analysis (US-04) — the PRD itself leaves the
-  insufficient-data threshold as an unresolved decision, so the UI
-  honestly labels this section "not implemented yet" rather than faking a
-  result.
 - Vague-input detection (FR-4b) — a documented, intentional simplification.
-  (FR-14's academic-year prioritization was implemented 2026-12-11; see
+  (FR-14's academic-year prioritization was implemented 2026-12-11, and
+  US-04's programming-coverage snapshot was implemented 2026-12-11; see
   above.)
 - Supabase / a real database — a deliberate decision, not an oversight;
   see `docs/decisions/002-no-external-database-before-demo.md`. Nothing is

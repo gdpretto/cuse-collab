@@ -156,3 +156,41 @@ The MVP allows a Syracuse University student organization leader to describe an 
 - Attendance tracking.
 - Flyer or social media creation.
 - Replacing Cuse Activities.
+
+---
+
+## Implementation Status (added 2026-12-11, after CP-M4 Stage 4)
+
+Everything above this line is the original backlog, unedited — the user
+stories and acceptance criteria are exactly as first written, including
+cases where the real implementation ended up more conservative or more
+detailed than this backlog anticipated. This section is a status
+annotation added afterward, not a rewrite of the plan; see
+`docs/02-prd.md` for the amended requirements and the specific
+implementation decisions behind each item below.
+
+- **US-01 (Must):** Implemented, including a 2026-11-29 amendment letting
+  a student type an unlisted organization's name for that session only
+  (PRD §7.1, FR-1b/FR-1c).
+- **US-02 (Must):** Implemented. Originally matched on raw tag-overlap
+  counting; replaced 2026-12-10 with weighted relevance scoring after two
+  real false-positive bugs were found against the live dataset (PRD §13
+  item 10).
+- **US-03 (Must):** Implemented, including academic-year-aware sorting
+  that this backlog's acceptance criteria didn't originally specify (PRD
+  §7.3 FR-14, §13 item 11).
+- **US-04 (Must):** Implemented 2026-12-11 (PRD §7.4, FR-16/FR-20/FR-21,
+  §13 item 3). This backlog's "clearly states when there is not enough
+  information" criterion is satisfied by two deliberately distinct
+  outcomes, "insufficient data" and "no clear difference found" — not
+  collapsed into one message, since they're different claims about the
+  same small, documented dataset.
+- **US-05 (Must):** Implemented.
+- **US-06 (Must):** Implemented.
+- **US-07 (Should):** Implemented — organization results show name,
+  mission, category, and a link to the organization's public source.
+- **US-08 (Could):** Not implemented. Explicitly out of MVP scope per PRD
+  FR-27; no Must-have story depends on it.
+- A real, connected database (Supabase) was never part of any Must-have
+  story above and remains intentionally disconnected before the demo —
+  see `docs/decisions/002-no-external-database-before-demo.md`.

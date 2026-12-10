@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   PlanningSessionInput,
   findCollaborators,
+  findProgrammingGaps,
   findSimilarEvents,
   validatePlanningSession,
 } from "@/lib/recommendation-engine";
@@ -41,6 +42,9 @@ export async function POST(request: NextRequest) {
 
   const collaborators = findCollaborators(input);
   const similarEvents = findSimilarEvents(input);
+  // Dataset-wide snapshot, not scoped to this session's input — see
+  // findProgrammingGaps' doc comment in recommendation-engine.ts.
+  const programmingGap = findProgrammingGaps();
 
-  return NextResponse.json({ collaborators, similarEvents });
+  return NextResponse.json({ collaborators, similarEvents, programmingGap });
 }
