@@ -519,7 +519,7 @@ function PlanningSessionResults({
         </span>
         <hr className="section-rule" />
         <p className="section-intro">
-          Events already happening that cover similar ground.
+          Documented Syracuse events that share similar themes with your idea.
         </p>
         {result.similarEvents.timeframeNotice && (
           <p className="hint timeframe-notice" role="status">
