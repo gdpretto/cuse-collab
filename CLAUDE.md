@@ -53,9 +53,18 @@ checking with the user first.
 - No Supabase client, environment variables, or database schema have been implemented.
 - The organization and event database tables are planned but their exact fields are not finalized.
 - As of 2026-12-10, `web/lib/dataset/organizations.ts` and `events.ts`
-  contain real, sourced data (16 Syracuse RSOs, 4 dated events, each with
-  a `sourceUrl`/`sourceName`/`verifiedDate`) — a small, honestly-labeled
-  real subset, not a comprehensive directory and not a real database.
+  contain real, sourced data (20 Syracuse organizations — including Greek
+  life councils/chapters across IFC, Panhellenic, NPHC, NALFO, and MGC —
+  and 4 dated events, each with a `sourceUrl`/`sourceName`/`verifiedDate`)
+  — a small, honestly-labeled real subset, not a comprehensive directory
+  and not a real database.
+- As of 2026-12-10 (Stage 2), `web/lib/recommendation-engine.ts` uses
+  weighted tag relevance (each tag weighted by how many organizations/
+  events share it, recomputed live from the dataset) with a documented
+  minimum relevance score, instead of raw substring tag-overlap counting.
+  See the file's top comment and `docs/02-prd.md` §13 item 10 for why
+  (two real false-positive bugs found against the live dataset) and
+  `docs/test-plan.md` for the before/after test coverage.
 
 Do not treat planned features or database fields as already implemented.
 
