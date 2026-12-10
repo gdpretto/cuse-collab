@@ -641,6 +641,12 @@ select:focus {
   .next-steps {
     padding: var(--space-5);
   }
+  .gap-panel {
+    padding: var(--space-5);
+  }
+  .gap-breakdown {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

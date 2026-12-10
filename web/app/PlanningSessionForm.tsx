@@ -114,8 +114,9 @@ export function PlanningSessionForm() {
   return (
     <section className="intake">
       <span className="badge">
-        Sample data — the organizations and events shown are a small
-        placeholder dataset, not CuseCollab&apos;s real records yet
+        Real, sourced data — 20 real Syracuse organizations and 4 real,
+        dated events, each cited to a public source. Not a comprehensive
+        directory of campus organizations or events.
       </span>
       <p className="intro-line">
         Student org event planning, grounded in what&apos;s already happening on

@@ -18,7 +18,8 @@ const zillaSlab = Zilla_Slab({
 
 export const metadata: Metadata = {
   title: "CuseCollab",
-  description: "CuseCollab",
+  description:
+    "Find potential collaborator organizations and similar campus events for a Syracuse University event idea.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
