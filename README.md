@@ -6,6 +6,73 @@ and get back potential collaborator organizations and similar campus
 events, with a plain-language explanation for every result — drawn only
 from a defined dataset, never invented.
 
+## How to run it
+
+**What it is:** a Next.js web app that helps a Syracuse University student
+organization e-board member describe an event idea and get back potential
+collaborator organizations, similar campus events, and a programming-
+coverage snapshot — grounded only in a real, sourced sample dataset
+(20 organizations, 4 events), never invented. No login, nothing saved.
+
+### You need
+- Node.js (verified against Node v24) and npm. `web/package.json` does not
+  pin an `engines` field, so an older LTS version may also work but hasn't
+  been tested here.
+- No external account or service — nothing outside this repo is required.
+
+### Get the code and install
+```bash
+git clone https://github.com/gdpretto/cuse-collab.git
+cd cuse-collab/web
+npm install
+```
+
+### Secrets
+```bash
+cp .env.example .env
+```
+Nothing needs to be filled in — CuseCollab reads zero environment
+variables. See `web/.env.example` for why: Supabase is the selected
+database for a future milestone (`docs/decisions/001-nextjs-supabase.md`)
+but is intentionally not connected yet
+(`docs/decisions/002-no-external-database-before-demo.md`), so there is no
+client, schema, or env var usage anywhere in this codebase.
+
+### Start it
+```bash
+npm run dev
+```
+Then open <http://localhost:3000>.
+
+> **Known fresh-clone quirk:** the first one or two runs of `npm run dev`
+> (and the first `npm run build`) may stop with a Next.js "known security
+> vulnerability" notice tied to the pinned `next` version. This is Next's
+> own one-time security gate, not a broken app — retrying the same command
+> gets past it. See `CLAUDE.md` for the full note.
+
+### Try it
+- No account or test credentials — there is no login anywhere in the app.
+- The app starts pre-loaded with real, sourced sample data (see
+  `web/lib/dataset/`) — there's nothing separate to load.
+- Try a full session: check one or more planning organizations (or check
+  "My organization isn't listed here" and type any name), describe an
+  event, a goal, and an audience, optionally a timeframe (e.g. "December
+  11, 2026"), then submit. Try an unrelated event idea too, to see the
+  honest "no match found" messages.
+
+### Run the tests
+```bash
+npm test
+```
+See `docs/test-plan.md` for what each test actually checks against the
+PRD's acceptance criteria.
+
+### Other commands (run from `web/`)
+
+- `npm run build` — production build
+- `npm run start` — run the production build
+- `npm run lint` — ESLint
+
 ## Current status (CP-M4)
 
 **Implemented and tested:**
@@ -85,31 +152,6 @@ There is also a separate `/event-plans` feature (create/view/edit/delete
 reachable directly at `/event-plans`, but it's no longer linked from the
 homepage — the planning-session flow is the only thing on the main page
 now, and is what this milestone should be evaluated against.
-
-## Running from a clean clone
-
-Requires Node.js and npm. Verified against Node v24; `web/package.json`
-does not pin an `engines` field, so an older LTS Node version may also
-work but hasn't been tested here.
-
-```bash
-git clone <this-repo-url>
-cd cuse-collab/web
-npm install
-npm run dev
-```
-
-Then open <http://localhost:3000>.
-
-No environment variables are required — see `web/.env.example`.
-
-### Other commands (run from `web/`)
-
-- `npm run build` — production build
-- `npm run start` — run the production build
-- `npm run lint` — ESLint
-- `npm test` — Jest test suite (see `docs/test-plan.md` for what each test
-  actually checks against the PRD's acceptance criteria)
 
 ## Documentation
 
